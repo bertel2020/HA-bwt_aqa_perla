@@ -6,6 +6,22 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Versionen folgen dem Feld `version` in
 `custom_components/bwt_aqa_perla/manifest.json`.
 
+## Unveröffentlicht
+
+### Behoben
+
+- Neukonfiguration nur der Baudrate bei gleichem Port brach mit „bereits konfiguriert“ ab, statt zu speichern. Abgebrochen wird nur noch, wenn ein anderer Eintrag den Port bereits verwendet.
+- Schlägt die Einrichtung nach dem Verbindungsaufbau fehl, wird die Verbindung nun geschlossen.
+
+### Intern
+
+- `strings.json` ist jetzt die englische Quelle (wie `translations/en.json`).
+- Das Skript zur Erzeugung der Logos wurde entfernt; die erzeugten Bilder bleiben im Repository.
+
+### Dokumentation
+
+- Neuer Abschnitt „Getestete Geräte“ im README.
+
 ## 1.4.0 – 2026-11-08
 
 ### Neu

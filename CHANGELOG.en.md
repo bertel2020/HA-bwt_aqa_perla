@@ -5,6 +5,22 @@
 All notable changes to this project are documented here. Versions follow the
 `version` field in `custom_components/bwt_aqa_perla/manifest.json`.
 
+## Unreleased
+
+### Fixed
+
+- Reconfiguring only the baud rate on the same port aborted with “already configured” instead of saving. It now aborts only if another entry already uses the port.
+- If setup fails after the connection was opened, the connection is now closed.
+
+### Internal
+
+- `strings.json` is now the English source (like `translations/en.json`).
+- The script that generated the logos was removed; the generated images stay in the repository.
+
+### Documentation
+
+- New “Tested devices” section in the README.
+
 ## 1.4.0 – 2026-11-08
 
 ### New
