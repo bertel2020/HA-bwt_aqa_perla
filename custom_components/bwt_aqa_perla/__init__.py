@@ -111,6 +111,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BwtAqaPerlaConfigEntry) 
         int(effective_config.get(CONF_FAST_POLL_INTERVAL, DEFAULT_FAST_POLL_INTERVAL)),
         bool(effective_config.get(CONF_KEEP_CONNECTION, DEFAULT_KEEP_CONNECTION)),
     )
+    entry.async_on_unload(client.async_close)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = BwtAqaPerlaRuntimeData(client, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -122,10 +123,7 @@ async def async_unload_entry(
 ) -> bool:
     """Unload a config entry and close its connection."""
 
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        return False
-    await entry.runtime_data.client.async_close()
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_config_entry_device(

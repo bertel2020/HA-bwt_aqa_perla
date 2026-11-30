@@ -107,9 +107,14 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
         port = data[CONF_SERIAL_PORT]
         await self.async_set_unique_id(port)
         if self.source == SOURCE_RECONFIGURE:
-            self._abort_if_unique_id_configured()
+            entry = self._get_reconfigure_entry()
+            if any(
+                other.entry_id != entry.entry_id and other.unique_id == port
+                for other in self._async_current_entries(include_ignore=True)
+            ):
+                return self.async_abort(reason="already_configured")
             return self.async_update_reload_and_abort(
-                self._get_reconfigure_entry(), unique_id=port, title=title, data=data
+                entry, unique_id=port, title=title, data=data
             )
         self._abort_if_unique_id_configured()
         return self.async_create_entry(title=title, data=data)

@@ -3,64 +3,64 @@
   "config": {
     "step": {
       "user": {
-        "title": "Verbindung auswählen",
-        "description": "Wie ist die BWT AQA Perla mit Home Assistant verbunden?",
+        "title": "Select connection",
+        "description": "How is the BWT AQA Perla connected to Home Assistant?",
         "menu_options": {
-          "usb": "USB / seriell",
-          "tcp": "Netzwerk (ser2net / TCP)"
+          "usb": "USB / serial",
+          "tcp": "Network (ser2net / TCP)"
         }
       },
       "reconfigure": {
-        "title": "Verbindung ändern",
-        "description": "Wie ist die BWT AQA Perla mit Home Assistant verbunden?",
+        "title": "Change connection",
+        "description": "How is the BWT AQA Perla connected to Home Assistant?",
         "menu_options": {
-          "usb": "USB / seriell",
-          "tcp": "Netzwerk (ser2net / TCP)"
+          "usb": "USB / serial",
+          "tcp": "Network (ser2net / TCP)"
         }
       },
       "usb": {
-        "title": "USB / seriell",
+        "title": "USB / serial",
         "data": {
-          "serial_port": "Gerät",
-          "baudrate": "Baudrate"
+          "serial_port": "Device",
+          "baudrate": "Baud rate"
         },
         "data_description": {
-          "serial_port": "Gerätepfad der Schnittstelle. Stabile /dev/serial/by-id/…-Pfade bevorzugen.",
-          "baudrate": "Der vorhandene Aufbau nutzt 9600 Baud; SoftControl verwendet dagegen fest 19200 Baud. Es gilt die Einstellung der konkreten Anlage."
+          "serial_port": "Device path of the interface. Prefer stable /dev/serial/by-id/… paths.",
+          "baudrate": "The existing setup uses 9600 baud; SoftControl uses a fixed 19200 baud. Use the setting of the actual appliance."
         }
       },
       "tcp": {
         "title": "Serial over TCP (ser2net)",
         "data": {
           "host": "Host",
-          "tcp_port": "TCP-Port"
+          "tcp_port": "TCP port"
         },
         "data_description": {
-          "host": "IP-Adresse oder Hostname des Rechners mit ser2net bzw. der transparenten seriellen TCP-Bridge.",
-          "tcp_port": "Raw-TCP-Port der Bridge, bei ser2net der Port des tcp-Accepters (Standard 8899), nicht Telnet/RFC2217."
+          "host": "IP address or hostname of the machine running ser2net or of the transparent serial TCP bridge.",
+          "tcp_port": "Raw TCP port of the bridge; for ser2net the tcp accepter port (default 8899), not Telnet/RFC2217."
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung fehlgeschlagen",
-      "invalid_response": "Das Gerät antwortet, aber das Telegramm ist ungültig",
-      "unknown": "Unerwarteter Fehler",
-      "invalid_host": "Ungültiger Host"
+      "cannot_connect": "Failed to connect",
+      "invalid_response": "The device responded with an invalid frame",
+      "unknown": "Unexpected error",
+      "invalid_host": "Invalid host"
     },
     "abort": {
-      "already_configured": "Diese Verbindung ist bereits konfiguriert",
-      "reconfigure_successful": "Die Verbindung wurde geändert."
+      "already_configured": "This connection is already configured",
+      "reconfigure_successful": "The connection was changed."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Abfrageintervalle",
-        "description": "Intervall für alle Werte außer dem Regenerationsschritt (mindestens 30 s) und für den Regenerationsschritt (mindestens 5 s). Standardmäßig wird die Verbindung nach jeder Abfrage geschlossen, damit eine ser2net-Brücke für einen zweiten Client frei bleibt; „Verbindung dauerhaft offen halten“ lässt sie zwischen den Abfragen bestehen. Änderungen laden die Integration automatisch neu. Port, Host und Baudrate ändert man über „Neu konfigurieren“.",
+        "title": "Polling intervals",
+        "description": "Interval for all values except the regeneration step (at least 30 s) and for the regeneration step (at least 5 s). By default the connection is closed after every poll so that a ser2net bridge stays free for a second client; “Keep connection open” leaves it open between polls. Changes reload the integration automatically. Change port, host and baud rate via “Reconfigure”.",
         "data": {
-          "poll_interval": "Abfrageintervall",
-          "fast_poll_interval": "Abfrageintervall Regeneration",
-          "keep_connection_open": "Verbindung dauerhaft offen halten"
+          "poll_interval": "Polling interval",
+          "fast_poll_interval": "Regeneration polling interval",
+          "keep_connection_open": "Keep connection open"
         }
       }
     }
@@ -68,14 +68,14 @@
   "entity": {
     "binary_sensor": {
       "regeneration_active": {
-        "name": "Regeneration aktiv"
+        "name": "Regeneration active"
       }
     },
     "sensor": {
       "device_type": {
-        "name": "Gerätetyp",
+        "name": "Device type",
         "state": {
-          "type_0": "Kein Typ",
+          "type_0": "No type",
           "type_1": "Rondomat Duo 1",
           "type_2": "Rondomat Duo 2",
           "type_3": "Rondomat Duo 3",
@@ -94,67 +94,67 @@
         }
       },
       "peak_flow_today": {
-        "name": "Spitzendurchfluss heute"
+        "name": "Peak flow today"
       },
       "peak_flow_24h": {
-        "name": "Spitzendurchfluss 24 h"
+        "name": "Peak flow 24 h"
       },
       "peak_flow_since_commissioning": {
-        "name": "Spitzendurchfluss seit Inbetriebnahme"
+        "name": "Peak flow since commissioning"
       },
       "water_consumption_24h": {
-        "name": "Wasserverbrauch 24 h"
+        "name": "Water consumption 24 h"
       },
       "total_water_consumption": {
-        "name": "Wasserverbrauch gesamt"
+        "name": "Total water consumption"
       },
       "total_salt_consumption": {
-        "name": "Salzverbrauch gesamt"
+        "name": "Total salt consumption"
       },
       "nominal_capacity_column_1": {
-        "name": "Sollkapazität Säule 1"
+        "name": "Nominal capacity column 1"
       },
       "nominal_capacity_column_2": {
-        "name": "Sollkapazität Säule 2"
+        "name": "Nominal capacity column 2"
       },
       "remaining_capacity_column_1": {
-        "name": "Restkapazität Säule 1"
+        "name": "Remaining capacity column 1"
       },
       "remaining_capacity_column_2": {
-        "name": "Restkapazität Säule 2"
+        "name": "Remaining capacity column 2"
       },
       "remaining_capacity_percent_column_1": {
-        "name": "Restkapazität Säule 1 (Prozent)"
+        "name": "Remaining capacity column 1 (percent)"
       },
       "remaining_capacity_percent_column_2": {
-        "name": "Restkapazität Säule 2 (Prozent)"
+        "name": "Remaining capacity column 2 (percent)"
       },
       "regeneration_count": {
-        "name": "Regenerationen"
+        "name": "Regenerations"
       },
       "regeneration_count_since_service": {
-        "name": "Regenerationen seit Service"
+        "name": "Regenerations since service"
       },
       "regeneration_step": {
-        "name": "Regenerationsschritt",
+        "name": "Regeneration step",
         "state": {
-          "step_0": "Säulen in Betrieb",
-          "step_1": "Rückspülen",
-          "step_2": "Besalzen",
-          "step_3": "Keimschutz",
-          "step_4": "Verdrängen",
-          "step_5": "Nachspeisung 1 Solebehälter",
-          "step_6": "Spülen",
+          "step_0": "Columns in operation",
+          "step_1": "Backwash",
+          "step_2": "Brining",
+          "step_3": "Germ protection",
+          "step_4": "Displacement",
+          "step_5": "Refill 1 brine tank",
+          "step_6": "Rinse",
           "step_7": "T7",
-          "step_8": "Säulenwechsel-Start",
-          "step_9": "Säulenwechsel",
-          "step_10": "Nachspeisung 2 Solebehälter",
-          "step_11": "T-Spülen",
-          "step_12": "T-Spülen-1",
-          "step_13": "T-Spülen-2",
-          "step_14": "T-Spülen-3",
-          "step_15": "T-Säulenwechsel-Start",
-          "step_16": "T-Säulenwechsel-Pos",
+          "step_8": "Column change start",
+          "step_9": "Column change",
+          "step_10": "Refill 2 brine tank",
+          "step_11": "T-Rinse",
+          "step_12": "T-Rinse-1",
+          "step_13": "T-Rinse-2",
+          "step_14": "T-Rinse-3",
+          "step_15": "T-Column change start",
+          "step_16": "T-Column change pos",
           "step_17": "T-Power On",
           "step_18": "T-Power On-1",
           "step_19": "T-Power On-2",
@@ -164,8 +164,8 @@
           "step_23": "T-Power On-6",
           "step_24": "T-Power On >8h",
           "step_25": "T-Power On >8h-1",
-          "step_26": "T-Neupositionierung",
-          "step_27": "T-Neupositionierung-1",
+          "step_26": "T-Repositioning",
+          "step_27": "T-Repositioning-1",
           "step_28": "T-Power On break",
           "step_29": "T-Power On wait",
           "step_30": "T-Hygiene-0",
@@ -177,52 +177,52 @@
           "step_36": "T-Start_PowOff-2",
           "step_37": "T-DVGW-1",
           "step_38": "T-DVGW-2",
-          "step_39": "T-Soleventil-0",
-          "step_40": "T-Soleventil-1",
-          "step_41": "T-Soleventil-2"
+          "step_39": "T-Brine valve-0",
+          "step_40": "T-Brine valve-1",
+          "step_41": "T-Brine valve-2"
         }
       },
       "regenerant_saving": {
-        "name": "Regeneriermitteleinsparung"
+        "name": "Regenerant saving"
       },
       "commissioning_date": {
-        "name": "Inbetriebnahmedatum"
+        "name": "Commissioning date"
       },
       "software_version": {
-        "name": "Softwareversion kombiniert"
+        "name": "Combined software version"
       },
       "software_version_power_electronics": {
-        "name": "Softwareversion Leistungselektronik"
+        "name": "Power electronics software version"
       },
       "software_version_control_panel": {
-        "name": "Softwareversion Bedienteil"
+        "name": "Control panel software version"
       },
       "last_successful_poll": {
-        "name": "Letzte erfolgreiche Abfrage"
+        "name": "Last successful poll"
       },
       "failed_polls": {
-        "name": "Fehlgeschlagene Abfragen"
+        "name": "Failed polls"
       },
       "max_water_consumption_24h": {
-        "name": "Verbrauch 24 h (Höchstwert?)"
+        "name": "Water consumption 24 h (maximum?)"
       },
       "device_calendar_week": {
-        "name": "Kalenderwoche des Geräts"
+        "name": "Device calendar week"
       },
       "regenerating_column": {
-        "name": "Regenerierende Säule",
+        "name": "Regenerating column",
         "state": {
-          "none": "Keine",
-          "column_1": "Säule 1",
-          "column_2": "Säule 2"
+          "none": "None",
+          "column_1": "Column 1",
+          "column_2": "Column 2"
         }
       }
     }
   },
   "issues": {
     "no_data": {
-      "title": "Keine Daten von der BWT AQA Perla",
-      "description": "Seit über 10 Minuten konnte keine Abfrage an {port} erfolgreich gelesen werden. Verbindung, Bridge (ser2net) und Baudrate prüfen und sicherstellen, dass kein anderes System gleichzeitig auf die Schnittstelle zugreift. Der Hinweis verschwindet, sobald wieder Daten ankommen."
+      "title": "No data from the BWT AQA Perla",
+      "description": "No poll of {port} has succeeded for over 10 minutes. Check the connection, the bridge (ser2net) and the baud rate, and make sure no other system accesses the interface at the same time. The issue disappears once data arrives again."
     }
   }
 }

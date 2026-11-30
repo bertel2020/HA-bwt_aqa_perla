@@ -130,6 +130,52 @@ async def test_reconfigure_switches_from_tcp_to_usb(
     assert tcp_entry.unique_id == "/dev/ttyUSB0"
 
 
+def _usb_entry(port: str = "/dev/ttyUSB0") -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title="BWT AQA Perla",
+        unique_id=port,
+        version=1,
+        minor_version=3,
+        data={"serial_port": port, "baudrate": 9600},
+    )
+
+
+async def test_reconfigure_baudrate_only_keeps_port(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    entry = _usb_entry()
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "usb"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"serial_port": "/dev/ttyUSB0", "baudrate": "19200"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data == {"serial_port": "/dev/ttyUSB0", "baudrate": 19200}
+
+
+async def test_reconfigure_to_port_of_other_entry_aborts(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    entry = _usb_entry()
+    entry.add_to_hass(hass)
+    _usb_entry("/dev/ttyUSB1").add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "usb"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"serial_port": "/dev/ttyUSB1", "baudrate": "9600"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.unique_id == "/dev/ttyUSB0"
+
+
 async def test_options_flow_saves_intervals(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:
