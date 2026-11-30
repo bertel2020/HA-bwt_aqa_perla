@@ -12,16 +12,6 @@ All notable changes to this project are documented here.
 - If setup fails after the connection was opened, the connection is now closed.
 - The diagnostics download now also redacts host and port in the last exception's message.
 
-### Internal
-
-- `strings.json` is now the English source (like `translations/en.json`).
-- New tests for the coordinator, the reload after changed options and a timeout in the middle of a frame.
-- The script that generated the logos was removed; the generated images stay in the repository.
-
-### Documentation
-
-- New “Tested devices” section in the README.
-
 ## 1.4.0 – 2026-11-08
 
 ### New

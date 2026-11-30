@@ -12,16 +12,6 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 - Schlägt die Einrichtung nach dem Verbindungsaufbau fehl, wird die Verbindung nun geschlossen.
 - Der Diagnose-Download schwärzt Host und Port jetzt auch in der Fehlermeldung der letzten Ausnahme.
 
-### Intern
-
-- `strings.json` ist jetzt die englische Quelle (wie `translations/en.json`).
-- Neue Tests für den Coordinator, das Neuladen nach geänderten Optionen und einen Timeout mitten im Frame.
-- Das Skript zur Erzeugung der Logos wurde entfernt; die erzeugten Bilder bleiben im Repository.
-
-### Dokumentation
-
-- Neuer Abschnitt „Getestete Geräte“ im README.
-
 ## 1.4.0 – 2026-11-08
 
 ### Neu
