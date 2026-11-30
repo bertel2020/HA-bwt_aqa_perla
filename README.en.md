@@ -43,6 +43,12 @@ A UI-configurable Home Assistant custom integration for the older **BWT AQA Perl
 - A BWT AQA Perla with a serial interface, connected through a USB serial/UART adapter on the Home Assistant host **or** a transparent raw TCP bridge (ser2net, RS232-Ethernet gateway, etc.).
 - Access to the interface by **exactly one** client at a time (see [Troubleshooting](#troubleshooting)).
 
+## Tested devices
+
+The integration was developed and tested with a **BWT AQA Perla** (duplex softening system) that reports the device type "Aqua Perla" and software version `3.94#155` (power electronics 3.94, control panel 155). The protocol is the one used by the manufacturer's SoftControl software.
+
+Other AQA Perla variants and firmware versions are **untested**. Older versions do not answer every command; the corresponding sensors are then not created. Newer BWT systems (e.g. Perla, Perla Seta, PerlaMAXX) may have no serial interface or use a different protocol and are not supported. Feedback on other devices is welcome in the [issues](https://github.com/bertel2020/HA-bwt_aqa_perla/issues).
+
 ## Installation
 
 ### Via HACS (recommended)

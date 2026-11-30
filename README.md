@@ -43,6 +43,12 @@ Eine über die Oberfläche konfigurierbare Home-Assistant-Custom-Integration fü
 - Eine BWT AQA Perla mit serieller Schnittstelle, angebunden über einen USB-Seriell-/UART-Adapter am Rechner von Home Assistant **oder** eine transparente Raw-TCP-Bridge (ser2net, RS232-Ethernet-Gateway o. Ä.).
 - Zugriff auf die Schnittstelle durch **genau einen** Client gleichzeitig (siehe [Fehlersuche](#fehlersuche)).
 
+## Getestete Geräte
+
+Entwickelt und getestet wurde die Integration mit einer **BWT AQA Perla** (Doppelsäulen-Enthärtungsanlage), die sich als Gerätetyp „Aqua Perla“ meldet, mit der Softwareversion `3.94#155` (Leistungselektronik 3.94, Bedienteil 155). Das Protokoll entspricht dem der Herstellersoftware SoftControl.
+
+Andere AQA-Perla-Varianten und Firmwarestände sind **nicht getestet**. Ältere Stände beantworten nicht alle Befehle; die zugehörigen Sensoren werden dann nicht angelegt. Neuere BWT-Anlagen (z. B. Perla, Perla Seta, PerlaMAXX) haben möglicherweise keine serielle Schnittstelle oder ein anderes Protokoll und werden nicht unterstützt. Über Rückmeldungen zu weiteren Geräten freue ich mich in den [Issues](https://github.com/bertel2020/HA-bwt_aqa_perla/issues).
+
 ## Installation
 
 ### Über HACS (empfohlen)
