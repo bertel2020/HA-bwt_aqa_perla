@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 ### Internal
 
 - `strings.json` is now the English source (like `translations/en.json`).
+- New tests for the coordinator, the reload after changed options and a timeout in the middle of a frame.
 - The script that generated the logos was removed; the generated images stay in the repository.
 
 ### Documentation

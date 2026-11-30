@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import voluptuous_serialize
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import config_validation as cv
@@ -195,6 +196,32 @@ async def test_options_flow_saves_intervals(
         "fast_poll_interval": 10,
         "keep_connection_open": True,
     }
+
+
+async def test_options_change_reloads_entry(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    tcp_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(tcp_entry.entry_id)
+    await hass.async_block_till_done()
+    first_runtime = tcp_entry.runtime_data
+    closed = client.closed
+
+    result = await hass.config_entries.options.async_init(tcp_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "poll_interval": 120,
+            "fast_poll_interval": 10,
+            "keep_connection_open": True,
+        },
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert tcp_entry.state is ConfigEntryState.LOADED
+    assert tcp_entry.runtime_data is not first_runtime
+    assert client.closed > closed
 
 
 def test_migrate_legacy_tcp_data() -> None:

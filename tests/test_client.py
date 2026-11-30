@@ -95,6 +95,13 @@ async def test_query_timeout_raises_connection_error() -> None:
         await make_client(b"").async_query(SPEC)
 
 
+async def test_timeout_mid_frame_raises_connection_error_and_closes() -> None:
+    client = make_client(RESPONSE[:-3])  # frame is cut off before its end
+    with pytest.raises(client_module.BwtConnectionError):
+        await client.async_query(SPEC)
+    assert client._writer is None
+
+
 async def test_bad_checksum_raises_protocol_error() -> None:
     corrupt = RESPONSE[:-2] + bytes(((RESPONSE[-2] + 1) & 0xFF, RESPONSE[-1]))
     with pytest.raises(protocol.BwtProtocolError):

@@ -15,6 +15,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 ### Intern
 
 - `strings.json` ist jetzt die englische Quelle (wie `translations/en.json`).
+- Neue Tests für den Coordinator, das Neuladen nach geänderten Optionen und einen Timeout mitten im Frame.
 - Das Skript zur Erzeugung der Logos wurde entfernt; die erzeugten Bilder bleiben im Repository.
 
 ### Dokumentation
