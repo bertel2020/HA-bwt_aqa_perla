@@ -126,6 +126,21 @@ async def test_diagnostics_redacts_target(
     assert result["last_frames"] == {"0x08": "0D 08 02 78 00 8F 0A"}
 
 
+async def test_diagnostics_redacts_target_in_last_exception(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, tcp_entry)
+    tcp_entry.runtime_data.coordinator.last_exception = OSError(
+        "Unable to connect: Connect call failed ('192.0.2.10', 8899) via "
+        "socket://192.0.2.10:8899, also 198.51.100.7"
+    )
+    result = await async_get_config_entry_diagnostics(hass, tcp_entry)
+
+    assert "192.0.2.10" not in result["last_exception"]
+    assert "198.51.100.7" not in result["last_exception"]
+    assert "Unable to connect" in result["last_exception"]
+
+
 async def test_slow_values_are_polled_less_often_than_fast_values(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

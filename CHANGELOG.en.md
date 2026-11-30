@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 
 - Reconfiguring only the baud rate on the same port aborted with “already configured” instead of saving. It now aborts only if another entry already uses the port.
 - If setup fails after the connection was opened, the connection is now closed.
+- The diagnostics download now also redacts host and port in the last exception's message.
 
 ### Internal
 

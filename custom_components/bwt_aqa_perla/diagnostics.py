@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
+from urllib.parse import urlparse
 
-from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
@@ -12,6 +14,22 @@ from . import BwtAqaPerlaConfigEntry
 from .const import CONF_SERIAL_PORT
 
 TO_REDACT = {CONF_HOST, CONF_SERIAL_PORT}
+_IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+
+
+def _redact_text(text: str, entry: BwtAqaPerlaConfigEntry) -> str:
+    """Remove the configured target from free text such as exception messages."""
+
+    config = {**entry.data, **entry.options}
+    targets = {str(value) for key in TO_REDACT if (value := config.get(key))}
+    if serial_port := config.get(CONF_SERIAL_PORT):
+        parsed = urlparse(str(serial_port))
+        if parsed.hostname:
+            targets.add(parsed.hostname)
+    # Longest first so a full URL is replaced before the host inside it.
+    for target in sorted(targets, key=len, reverse=True):
+        text = text.replace(target, REDACTED)
+    return _IPV4.sub(REDACTED, text)
 
 
 async def async_get_config_entry_diagnostics(
@@ -28,7 +46,9 @@ async def async_get_config_entry_diagnostics(
             "options": async_redact_data(dict(entry.options), TO_REDACT),
         },
         "last_update_success": coordinator.last_update_success,
-        "last_exception": repr(last_exception) if last_exception else None,
+        "last_exception": (
+            _redact_text(repr(last_exception), entry) if last_exception else None
+        ),
         "values": dict(coordinator.data or {}),
         "last_frames": {
             f"0x{command:02X}": frame

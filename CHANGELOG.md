@@ -10,6 +10,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
 - Neukonfiguration nur der Baudrate bei gleichem Port brach mit „bereits konfiguriert“ ab, statt zu speichern. Abgebrochen wird nur noch, wenn ein anderer Eintrag den Port bereits verwendet.
 - Schlägt die Einrichtung nach dem Verbindungsaufbau fehl, wird die Verbindung nun geschlossen.
+- Der Diagnose-Download schwärzt Host und Port jetzt auch in der Fehlermeldung der letzten Ausnahme.
 
 ### Intern
 
