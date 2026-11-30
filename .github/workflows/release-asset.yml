@@ -1,0 +1,31 @@
+name: Release asset
+
+# Attaches the ZIP that HACS installs (hacs.json: zip_release) to every published
+# release. The download counter of this asset is the HACS "Downloads" number.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the ZIP to"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  asset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - name: Build and upload the ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          (cd custom_components/bwt_aqa_perla && zip -r -q "$GITHUB_WORKSPACE/bwt_aqa_perla.zip" . -x "*__pycache__*" "*.pyc")
+          gh release upload "$TAG" bwt_aqa_perla.zip --clobber
