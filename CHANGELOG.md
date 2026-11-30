@@ -3,8 +3,6 @@
 *[🇬🇧 English version](CHANGELOG.en.md)*
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
-Versionen folgen dem Feld `version` in
-`custom_components/bwt_aqa_perla/manifest.json`.
 
 ## Unveröffentlicht
 
