@@ -9,3 +9,13 @@ select = ["E", "F", "I", "UP", "B"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+
+# Home Assistant installs probatio as "voluptuous", so mypy sees two Schema
+# classes although they are the same object at runtime.
+[[tool.mypy.overrides]]
+module = ["custom_components.bwt_aqa_perla.config_flow", "bwt_aqa_perla.config_flow"]
+disable_error_code = ["arg-type"]

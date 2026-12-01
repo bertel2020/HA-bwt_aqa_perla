@@ -4,3 +4,4 @@ ruff
 voluptuous-serialize
 aiousbwatcher
 serialx
+mypy

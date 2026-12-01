@@ -77,7 +77,7 @@ def migrate_legacy_data(
             CONF_SERIAL_PORT: port,
             CONF_BAUDRATE: int(effective.get(CONF_BAUDRATE, DEFAULT_BAUDRATE)),
         }
-    new_options = {
+    new_options: dict[str, Any] = {
         key: int(effective[key])
         for key in (CONF_POLL_INTERVAL, CONF_FAST_POLL_INTERVAL)
         if key in effective

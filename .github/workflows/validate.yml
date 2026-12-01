@@ -47,5 +47,7 @@ jobs:
         run: ruff check .
       - name: Ruff format
         run: ruff format --check .
+      - name: Mypy
+        run: mypy custom_components
       - name: Pytest with coverage
         run: pytest --cov=custom_components/bwt_aqa_perla --cov-report=term-missing

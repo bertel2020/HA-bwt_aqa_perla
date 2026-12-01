@@ -3,34 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import importlib.util
-import sys
-import types
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-PACKAGE = "bwt_client_pkg"
-PACKAGE_PATH = Path(__file__).parents[1] / "custom_components" / "bwt_aqa_perla"
-
-
-def _load(name: str):
-    spec = importlib.util.spec_from_file_location(
-        f"{PACKAGE}.{name}", PACKAGE_PATH / f"{name}.py"
-    )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-# Load protocol and client without importing the Home Assistant package.
-sys.modules[PACKAGE] = types.ModuleType(PACKAGE)
-sys.modules[PACKAGE].__path__ = [str(PACKAGE_PATH)]
-protocol = _load("protocol")
-client_module = _load("client")
+from custom_components.bwt_aqa_perla import client as client_module
+from custom_components.bwt_aqa_perla import protocol
 
 
 class FakeWriter:

@@ -2,23 +2,7 @@
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-import types
-from pathlib import Path
-
-PACKAGE = "bwt_tracker_pkg"
-PACKAGE_PATH = Path(__file__).parents[1] / "custom_components" / "bwt_aqa_perla"
-sys.modules[PACKAGE] = types.ModuleType(PACKAGE)
-sys.modules[PACKAGE].__path__ = [str(PACKAGE_PATH)]
-for _name in ("protocol", "tracker"):
-    _spec = importlib.util.spec_from_file_location(
-        f"{PACKAGE}.{_name}", PACKAGE_PATH / f"{_name}.py"
-    )
-    _module = importlib.util.module_from_spec(_spec)
-    sys.modules[_spec.name] = _module
-    _spec.loader.exec_module(_module)
-tracker = sys.modules[f"{PACKAGE}.tracker"]
+from custom_components.bwt_aqa_perla import tracker
 
 
 def test_missing_value_keeps_last_value_until_max_misses() -> None:

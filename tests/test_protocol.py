@@ -2,21 +2,9 @@
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-from pathlib import Path
-
 import pytest
 
-PROTOCOL_PATH = (
-    Path(__file__).parents[1] / "custom_components" / "bwt_aqa_perla" / "protocol.py"
-)
-SPEC = importlib.util.spec_from_file_location("bwt_protocol_for_test", PROTOCOL_PATH)
-assert SPEC is not None and SPEC.loader is not None
-protocol = importlib.util.module_from_spec(SPEC)
-# Dataclasses look up their module while decorating the class.
-sys.modules[SPEC.name] = protocol
-SPEC.loader.exec_module(protocol)
+from custom_components.bwt_aqa_perla import protocol
 
 
 @pytest.mark.parametrize(

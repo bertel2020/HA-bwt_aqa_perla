@@ -53,7 +53,7 @@ from .const import (
     SOCKET_PREFIX,
     SUPPORTED_BAUDRATES,
 )
-from .protocol import QUERY_SPECS, BwtProtocolError
+from .protocol import QUERY_SPECS, BwtProtocolError, QuerySpec
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,7 +75,7 @@ def _is_auto_title(title: str) -> bool:
     )
 
 
-def _query_spec(key: str):
+def _query_spec(key: str) -> QuerySpec:
     """Return one query definition by key."""
 
     return next(spec for spec in QUERY_SPECS if spec.key == key)
@@ -136,7 +136,7 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         return self.async_create_entry(title=title, data=data)
 
-    async def async_step_usb(
+    async def async_step_usb(  # type: ignore[override]
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Select a USB / serial device."""

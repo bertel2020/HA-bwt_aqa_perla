@@ -275,7 +275,7 @@ class BwtAqaPerlaSensor(BwtAqaPerlaEntity, SensorEntity):
         )
 
     @property
-    def native_value(self) -> int | float | str | None:
+    def native_value(self) -> int | float | str | datetime | None:
         """Return the latest decoded value."""
 
         value = self.coordinator.data.get(self.entity_description.key)

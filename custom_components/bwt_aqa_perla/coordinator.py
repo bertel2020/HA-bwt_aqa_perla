@@ -42,6 +42,7 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
             update_interval=timedelta(seconds=min(poll_interval, fast_poll_interval)),
         )
         self.client = client
+        self._entry = entry
         self._tracker = ValueTracker()
         self._poll_interval = poll_interval
         self._keep_connection = keep_connection
@@ -95,18 +96,18 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
                 await self.client.async_close()
         self._consecutive_failures = 0
         self.last_success = dt_util.utcnow()
-        self._last_success_times[self.config_entry.entry_id] = time.monotonic()
+        self._last_success_times[self._entry.entry_id] = time.monotonic()
         self._update_no_data_issue(failed=False)
         return values
 
     def _update_no_data_issue(self, *, failed: bool) -> None:
         """Raise a repair issue after a long outage and clear it on recovery."""
 
-        issue_id = f"no_data_{self.config_entry.entry_id}"
+        issue_id = f"no_data_{self._entry.entry_id}"
         if not failed:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         elif (
-            time.monotonic() - self._last_success_times[self.config_entry.entry_id]
+            time.monotonic() - self._last_success_times[self._entry.entry_id]
             > NO_DATA_ISSUE_AFTER
         ):
             ir.async_create_issue(
@@ -116,9 +117,7 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
                 is_fixable=False,
                 severity=ir.IssueSeverity.ERROR,
                 translation_key="no_data",
-                translation_placeholders={
-                    "port": self.config_entry.data[CONF_SERIAL_PORT]
-                },
+                translation_placeholders={"port": self._entry.data[CONF_SERIAL_PORT]},
             )
 
 

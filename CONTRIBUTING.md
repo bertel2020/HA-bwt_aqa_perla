@@ -47,7 +47,7 @@ added to all three files.
 
 - HACS validation of the repository.
 - Hassfest validation against Home Assistant's integration requirements.
-- `ruff` (lint and format check) and `pytest` with a coverage report.
+- `ruff` (lint and format check), `mypy` and `pytest` with a coverage report.
 
 `.github/workflows/release-asset.yml` refuses to attach the ZIP when the
 `manifest.json` version does not match the release tag.
