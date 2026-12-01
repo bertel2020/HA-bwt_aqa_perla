@@ -81,6 +81,23 @@ async def test_query_discards_noise_before_frame() -> None:
     assert await make_client(b"\x00\xff" + RESPONSE).async_query(SPEC) == 1234
 
 
+async def test_query_resyncs_after_stray_start_byte() -> None:
+    assert await make_client(b"\x0d" + RESPONSE).async_query(SPEC) == 1234
+    assert await make_client(b"\x0d\x08" + RESPONSE).async_query(SPEC) == 1234
+
+
+async def test_query_resyncs_after_tail_of_foreign_frame() -> None:
+    # Payload of a foreign frame contains 0x0D (269 l = 0D 01).
+    foreign = protocol.build_frame(protocol.Command.REGENERATION_COUNT, b"\x0d\x01")
+    assert await make_client(foreign[3:] + RESPONSE).async_query(SPEC) == 1234
+
+
+async def test_query_ignores_foreign_frame_without_end_marker() -> None:
+    broken = protocol.build_frame(protocol.Command.REGENERATION_COUNT, b"\x01\x00")
+    broken = broken[:-1] + b"\x00"
+    assert await make_client(broken + RESPONSE).async_query(SPEC) == 1234
+
+
 async def test_query_ignores_echoed_query() -> None:
     assert await make_client(QUERY + RESPONSE).async_query(SPEC) == 1234
 
@@ -118,6 +135,30 @@ async def test_read_keeps_other_values_when_one_command_fails() -> None:
     other = next(s for s in protocol.QUERY_SPECS if s.key == "regeneration_count")
     client = make_client(RESPONSE)  # answers only the first command
     values = await client.async_read([SPEC, other])
+    assert values == {"water_consumption_24h": 1234}
+
+
+async def test_read_aborts_early_when_device_is_silent() -> None:
+    connects = 0
+
+    async def factory():
+        nonlocal connects
+        connects += 1
+        reader = asyncio.StreamReader()
+        return reader, FakeWriter(reader, b"")
+
+    client = client_module.BwtAqaPerlaClient(
+        factory, response_timeout=0.05, command_delay=0
+    )
+    with pytest.raises(client_module.BwtConnectionError, match="first 3 commands"):
+        await client.async_read(list(protocol.QUERY_SPECS))
+    assert connects == client_module.MAX_LEADING_FAILURES
+
+
+async def test_read_does_not_abort_early_after_first_answer() -> None:
+    other = next(s for s in protocol.QUERY_SPECS if s.key == "regeneration_count")
+    specs = [SPEC, other, *list(protocol.QUERY_SPECS)[:5]]
+    values = await make_client(RESPONSE).async_read(specs)
     assert values == {"water_consumption_24h": 1234}
 
 

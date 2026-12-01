@@ -9,6 +9,8 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 ### Behoben
 
 - Der Diagnose-Download funktioniert jetzt auch, wenn die Einrichtung fehlschlägt (statt mit einem Fehler abzubrechen); er enthält dann den Zustand des Eintrags.
+- Ein Stör-Byte `0x0D` oder der Rest eines fremden Telegramms (z. B. von einem zweiten Client an der Bridge) lässt eine gültige Antwort nicht mehr verloren gehen; der Parser synchronisiert sich neu.
+- Antwortet das Gerät gar nicht (ausgeschaltet, falsche Baudrate), bricht die Abfrage nach drei erfolglosen Befehlen ab (etwa 9 s statt etwa 60 s).
 
 ## 1.4.1 – 2026-11-30
 

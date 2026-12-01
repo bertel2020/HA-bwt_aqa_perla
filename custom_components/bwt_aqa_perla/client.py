@@ -9,9 +9,11 @@ from collections.abc import Awaitable, Callable, Sequence
 from .protocol import (
     END_BYTE,
     START_BYTE,
+    BwtChecksumError,
     BwtProtocolError,
     QuerySpec,
     build_query,
+    checksum,
     decode_value,
     parse_frame,
 )
@@ -21,6 +23,8 @@ _LOGGER = logging.getLogger(__name__)
 # SoftControl III spaces its telegrams 100-200 ms apart without retries, so
 # this pace is known to be tolerated by the appliance.
 COMMAND_DELAY = 0.2
+# Abort a poll after this many failed commands in a row without any answer.
+MAX_LEADING_FAILURES = 3
 
 StreamFactory = Callable[
     [], Awaitable[tuple[asyncio.StreamReader, asyncio.StreamWriter]]
@@ -111,30 +115,67 @@ class BwtAqaPerlaClient:
             pass
 
     async def _async_read_frame(self, command: int, echo: bytes) -> bytes:
-        """Read the response to `command`, resynchronizing on 0x0D.
+        """Read the response to `command`, resynchronizing on every 0x0D.
 
-        Frames that do not answer this command are skipped until the timeout
-        expires: an echoed query, a late reply to the previous command, or
-        a reply to another client sharing the bus or bridge.
+        Bytes are collected in a buffer and every 0x0D is tried as a frame
+        start: a candidate is accepted only with a matching end marker and
+        checksum. A stray 0x0D or the tail of a foreign frame (whose payload
+        may contain 0x0D) therefore costs one byte instead of the response.
+        Valid frames that do not answer this command are skipped until the
+        timeout expires: an echoed query, a late reply to the previous
+        command, or a reply to another client sharing the bus or bridge.
         """
 
         assert self._reader is not None
         reader = self._reader
+        buffer = bytearray()
 
         while True:
-            first = await reader.readexactly(1)
-            if first[0] != START_BYTE:
-                _LOGGER.debug("Discarding byte 0x%02X before frame", first[0])
+            start = buffer.find(START_BYTE)
+            if start < 0:
+                if buffer:
+                    _LOGGER.debug("Discarding bytes before frame: %s", buffer.hex(" "))
+                buffer.clear()
+            else:
+                if start:
+                    _LOGGER.debug("Discarding %d byte(s) before frame", start)
+                    del buffer[:start]
+                frame = self._match_frame(buffer, command, echo)
+                if frame is not None:
+                    return frame
+            chunk = await reader.read(256)
+            if not chunk:
+                raise EOFError("Connection closed while waiting for a response")
+            buffer += chunk
+
+    @staticmethod
+    def _match_frame(buffer: bytearray, command: int, echo: bytes) -> bytes | None:
+        """Return the first complete, valid frame for `command` in `buffer`.
+
+        Candidates that are structurally invalid are dropped one start byte at
+        a time. An incomplete candidate does not block later complete ones.
+        """
+
+        index = 0
+        while (index := buffer.find(START_BYTE, index)) >= 0:
+            if len(buffer) - index < 3:
+                return None
+            total = buffer[index + 2] + 5
+            candidate = bytes(buffer[index : index + total])
+            index += 1
+            if len(candidate) < total or candidate[-1] != END_BYTE:
                 continue
-            header_tail = await reader.readexactly(2)
-            remainder = await reader.readexactly(header_tail[1] + 2)
-            frame = first + header_tail + remainder
-            if frame[-1] != END_BYTE:
-                raise BwtProtocolError("Frame has no end marker")
-            if frame == echo or frame[1] != command:
-                _LOGGER.debug("Ignoring unrelated frame: %s", frame.hex(" ").upper())
+            if checksum(candidate[:-2]) != candidate[-2]:
+                if candidate[1] == command:
+                    raise BwtChecksumError("Invalid frame checksum")
                 continue
-            return frame
+            if candidate == echo or candidate[1] != command:
+                _LOGGER.debug(
+                    "Ignoring unrelated frame: %s", candidate.hex(" ").upper()
+                )
+                continue
+            return candidate
+        return None
 
     async def async_query(self, spec: QuerySpec) -> int | float | str:
         """Query and decode one register."""
@@ -176,10 +217,14 @@ class BwtAqaPerlaClient:
         A command that fails or is unsupported is left out of the result, so
         the other values stay usable. An error is raised only when the
         connection cannot be established or nothing could be read at all.
+        A silent device is detected early: after MAX_LEADING_FAILURES failed
+        commands without any answer the poll is aborted instead of waiting for
+        every remaining command to time out.
         """
 
         values: dict[str, int | float | str] = {}
         last_error: Exception | None = None
+        failures = 0
         for index, spec in enumerate(specs):
             try:
                 values[spec.key] = await self.async_query(spec)
@@ -187,9 +232,14 @@ class BwtAqaPerlaClient:
                 raise
             except (BwtConnectionError, BwtProtocolError) as err:
                 last_error = err
+                failures += 1
                 _LOGGER.debug(
                     "Command 0x%02X failed: %s", spec.command, err, exc_info=True
                 )
+                if not values and failures >= MAX_LEADING_FAILURES:
+                    raise BwtConnectionError(
+                        f"No answer to the first {failures} commands: {err}"
+                    ) from err
             if index != len(specs) - 1:
                 await asyncio.sleep(self._command_delay)
         if specs and not values:

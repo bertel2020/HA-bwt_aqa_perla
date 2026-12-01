@@ -9,6 +9,8 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - The diagnostics download now also works when setup fails (instead of erroring out); it then includes the entry's state.
+- A stray `0x0D` byte or the tail of a foreign telegram (e.g. from a second client on the bridge) no longer makes a valid response get lost; the parser resynchronizes.
+- If the device does not answer at all (powered off, wrong baud rate), the poll now aborts after three unanswered commands (about 9 s instead of about 60 s).
 
 ## 1.4.1 – 2026-11-30
 
