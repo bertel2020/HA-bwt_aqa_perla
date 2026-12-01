@@ -63,6 +63,16 @@ async def test_tcp_duplicate_with_different_case_aborts(
     assert result["reason"] == "already_configured"
 
 
+async def test_entry_without_unique_id_does_not_block_a_new_entry(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    MockConfigEntry(domain=DOMAIN, title="legacy", unique_id=None, data={}).add_to_hass(
+        hass
+    )
+    result = await _start_tcp(hass)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
 async def test_tcp_flow_rejects_ipv6_host(
     hass: HomeAssistant, client: FakeClient
 ) -> None:

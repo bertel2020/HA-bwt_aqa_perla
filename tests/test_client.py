@@ -298,3 +298,35 @@ async def test_exclusive_closes_the_connection_and_blocks_queries() -> None:
         assert not waiting.done()
 
     assert await waiting == 1234
+
+
+def make_chunked_client(*chunks: bytes) -> client_module.BwtAqaPerlaClient:
+    """Client whose reply arrives in separate chunks after the query."""
+
+    class ChunkWriter(FakeWriter):
+        def write(self, data: bytes) -> None:
+            loop = asyncio.get_running_loop()
+            for index, chunk in enumerate(chunks):
+                loop.call_later(0.01 * (index + 1), self._reader.feed_data, chunk)
+
+    async def factory():
+        reader = asyncio.StreamReader()
+        return reader, ChunkWriter(reader, b"")
+
+    return client_module.BwtAqaPerlaClient(factory, response_timeout=1, command_delay=0)
+
+
+async def test_query_discards_noise_without_start_byte_then_reads_reply() -> None:
+    client = make_chunked_client(b"\x00\xff\x01", RESPONSE)
+    assert await client.async_query(SPEC) == 1234
+
+
+async def test_query_waits_for_the_rest_of_a_split_header() -> None:
+    client = make_chunked_client(RESPONSE[:2], RESPONSE[2:])
+    assert await client.async_query(SPEC) == 1234
+
+
+async def test_query_skips_foreign_frame_with_bad_checksum() -> None:
+    foreign = protocol.build_frame(protocol.Command.REGENERATION_COUNT, b"\x01\x00")
+    corrupt = foreign[:-2] + bytes(((foreign[-2] + 1) & 0xFF, foreign[-1]))
+    assert await make_client(corrupt + RESPONSE).async_query(SPEC) == 1234

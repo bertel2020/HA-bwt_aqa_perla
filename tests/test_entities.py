@@ -19,6 +19,10 @@ from custom_components.bwt_aqa_perla.const import DOMAIN
 from custom_components.bwt_aqa_perla.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.bwt_aqa_perla.sensor import (
+    SENSOR_DESCRIPTIONS,
+    BwtAqaPerlaSensor,
+)
 
 from .conftest import FakeClient
 
@@ -256,6 +260,17 @@ async def test_old_values_survive_a_short_outage(
     await hass.async_block_till_done()
 
     assert hass.states.get(water).state == "5000"
+
+
+async def test_raw_software_version_sensor_strips_the_prefix(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, tcp_entry)
+    description = next(d for d in SENSOR_DESCRIPTIONS if d.key == "software_version")
+    sensor = BwtAqaPerlaSensor(
+        tcp_entry.runtime_data.coordinator, tcp_entry, description
+    )
+    assert sensor.native_value == "3.94#155"
 
 
 async def test_diagnostics_redacts_target(
