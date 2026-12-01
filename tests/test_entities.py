@@ -230,6 +230,65 @@ async def test_no_data_issue_is_raised_after_long_outage_and_cleared(
         assert registry.async_get_issue(DOMAIN, issue_id) is None
 
 
+async def test_failed_polls_sensor_updates_during_a_continuing_outage(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, tcp_entry)
+    failed = _entity_id(hass, tcp_entry, "sensor", "failed_polls")
+
+    client.fail = True
+    for i in range(1, 5):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20 * i))
+        await hass.async_block_till_done()
+    assert hass.states.get(failed).state == "4"
+
+
+async def test_no_data_issue_is_raised_when_outage_exists_from_the_start(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    now = [1000.0]
+    issue_id = f"no_data_{tcp_entry.entry_id}"
+    client.fail = True
+    with patch(
+        "custom_components.bwt_aqa_perla.coordinator.time.monotonic",
+        side_effect=lambda: now[0],
+    ):
+        tcp_entry.add_to_hass(hass)
+        await hass.config_entries.async_setup(tcp_entry.entry_id)
+        await hass.async_block_till_done()
+        assert tcp_entry.state is ConfigEntryState.SETUP_RETRY
+        registry = ir.async_get(hass)
+        assert registry.async_get_issue(DOMAIN, issue_id) is None
+
+        # Each retry builds a new coordinator; the outage timer must survive.
+        now[0] += 700
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(hours=1))
+        await hass.async_block_till_done()
+        assert registry.async_get_issue(DOMAIN, issue_id) is not None
+
+
+async def test_no_data_issue_is_removed_with_the_entry(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    now = [1000.0]
+    issue_id = f"no_data_{tcp_entry.entry_id}"
+    with patch(
+        "custom_components.bwt_aqa_perla.coordinator.time.monotonic",
+        side_effect=lambda: now[0],
+    ):
+        await _setup(hass, tcp_entry)
+        client.fail = True
+        now[0] += 700
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20))
+        await hass.async_block_till_done()
+        registry = ir.async_get(hass)
+        assert registry.async_get_issue(DOMAIN, issue_id) is not None
+
+        assert await hass.config_entries.async_remove(tcp_entry.entry_id)
+        await hass.async_block_till_done()
+        assert registry.async_get_issue(DOMAIN, issue_id) is None
+
+
 async def test_connection_is_closed_after_every_poll_by_default(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

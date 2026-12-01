@@ -38,3 +38,6 @@ DEFAULT_TITLE: Final = "BWT AQA Perla"
 
 # A repair issue is raised after this long without a successful poll.
 NO_DATA_ISSUE_AFTER: Final = 600  # seconds
+
+# hass.data key holding the per-entry time of the last successful poll.
+OUTAGE_STORE: Final = "last_success_times"

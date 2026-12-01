@@ -28,7 +28,7 @@ from .const import (
     PLATFORMS,
     SOCKET_PREFIX,
 )
-from .coordinator import BwtAqaPerlaCoordinator
+from .coordinator import BwtAqaPerlaCoordinator, async_forget_entry
 
 
 @dataclass(slots=True)
@@ -124,6 +124,12 @@ async def async_unload_entry(
     """Unload a config entry and close its connection."""
 
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Clean up the repair issue and outage timer of a removed entry."""
+
+    async_forget_entry(hass, entry)
 
 
 async def async_remove_config_entry_device(

@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .client import BwtAqaPerlaClient, BwtConnectionError
-from .const import CONF_SERIAL_PORT, DOMAIN, NO_DATA_ISSUE_AFTER
+from .const import CONF_SERIAL_PORT, DOMAIN, NO_DATA_ISSUE_AFTER, OUTAGE_STORE
 from .protocol import FAST_SPECS, SLOW_SPECS, BwtProtocolError
 from .tracker import ValueTracker
 
@@ -46,7 +46,12 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
         self._poll_interval = poll_interval
         self._keep_connection = keep_connection
         self._last_slow_poll: float | None = None
-        self._last_success_monotonic = time.monotonic()
+        # Kept in hass.data so that setup retries and reloads, which build a
+        # new coordinator, do not restart the outage timer.
+        self._last_success_times: dict[str, float] = hass.data.setdefault(
+            DOMAIN, {}
+        ).setdefault(OUTAGE_STORE, {})
+        self._last_success_times.setdefault(entry.entry_id, time.monotonic())
         self.last_success: datetime | None = None
         self.failed_polls = 0
 
@@ -71,6 +76,8 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
         except (BwtConnectionError, BwtProtocolError) as err:
             self.failed_polls += 1
             self._update_no_data_issue(failed=True)
+            # Consecutive failures do not notify listeners by themselves.
+            self.async_update_listeners()
             raise UpdateFailed(str(err)) from err
         finally:
             # By default a fresh connection is used for every poll: it avoids
@@ -80,7 +87,7 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
             if not self._keep_connection or not succeeded:
                 await self.client.async_close()
         self.last_success = dt_util.utcnow()
-        self._last_success_monotonic = time.monotonic()
+        self._last_success_times[self.config_entry.entry_id] = time.monotonic()
         self._update_no_data_issue(failed=False)
         return values
 
@@ -90,7 +97,10 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
         issue_id = f"no_data_{self.config_entry.entry_id}"
         if not failed:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
-        elif time.monotonic() - self._last_success_monotonic > NO_DATA_ISSUE_AFTER:
+        elif (
+            time.monotonic() - self._last_success_times[self.config_entry.entry_id]
+            > NO_DATA_ISSUE_AFTER
+        ):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
@@ -102,3 +112,10 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
                     "port": self.config_entry.data[CONF_SERIAL_PORT]
                 },
             )
+
+
+def async_forget_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Drop the outage timer and repair issue of a removed entry."""
+
+    hass.data.get(DOMAIN, {}).get(OUTAGE_STORE, {}).pop(entry.entry_id, None)
+    ir.async_delete_issue(hass, DOMAIN, f"no_data_{entry.entry_id}")
