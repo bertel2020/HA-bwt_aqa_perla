@@ -126,6 +126,24 @@ async def test_diagnostics_redacts_target(
     assert result["last_frames"] == {"0x08": "0D 08 02 78 00 8F 0A"}
 
 
+async def test_diagnostics_works_when_setup_failed(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    client.fail = True
+    tcp_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(tcp_entry.entry_id)
+    await hass.async_block_till_done()
+    assert tcp_entry.state is ConfigEntryState.SETUP_RETRY
+
+    result = await async_get_config_entry_diagnostics(hass, tcp_entry)
+
+    assert result["entry"]["data"]["serial_port"] == "**REDACTED**"
+    assert result["state"] == "setup_retry"
+    assert result["values"] == {}
+    assert result["last_frames"] == {}
+    assert "192.0.2.10" not in str(result)
+
+
 async def test_diagnostics_redacts_target_in_last_exception(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

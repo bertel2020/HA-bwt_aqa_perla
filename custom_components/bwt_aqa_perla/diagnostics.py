@@ -37,14 +37,28 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics: configuration, decoded values and raw frames."""
 
-    runtime_data = entry.runtime_data
+    entry_info = {
+        "data": async_redact_data(dict(entry.data), TO_REDACT),
+        "options": async_redact_data(dict(entry.options), TO_REDACT),
+    }
+    # Not set while the entry is not loaded, e.g. in SETUP_RETRY - exactly when
+    # the user needs the download most.
+    runtime_data = getattr(entry, "runtime_data", None)
+    if runtime_data is None:
+        return {
+            "entry": entry_info,
+            "state": entry.state.value,
+            "reason": (_redact_text(entry.reason, entry) if entry.reason else None),
+            "last_update_success": False,
+            "last_exception": None,
+            "values": {},
+            "last_frames": {},
+        }
+
     coordinator = runtime_data.coordinator
     last_exception = coordinator.last_exception
     return {
-        "entry": {
-            "data": async_redact_data(dict(entry.data), TO_REDACT),
-            "options": async_redact_data(dict(entry.options), TO_REDACT),
-        },
+        "entry": entry_info,
         "last_update_success": coordinator.last_update_success,
         "last_exception": (
             _redact_text(repr(last_exception), entry) if last_exception else None

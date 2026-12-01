@@ -4,6 +4,12 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Fixed
+
+- The diagnostics download now also works when setup fails (instead of erroring out); it then includes the entry's state.
+
 ## 1.4.1 – 2026-11-30
 
 ### Fixed

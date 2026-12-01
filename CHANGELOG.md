@@ -4,6 +4,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
+## Unveröffentlicht
+
+### Behoben
+
+- Der Diagnose-Download funktioniert jetzt auch, wenn die Einrichtung fehlschlägt (statt mit einem Fehler abzubrechen); er enthält dann den Zustand des Eintrags.
+
 ## 1.4.1 – 2026-11-30
 
 ### Behoben
