@@ -87,6 +87,36 @@ async def test_regeneration_binary_sensor(
     assert column.state == "column_2"
 
 
+async def test_regeneration_binary_sensor_ignores_operation_and_t_steps(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    client.values["regeneration_step"] = 17  # T-Power On
+    await _setup(hass, tcp_entry)
+    entity_id = _entity_id(hass, tcp_entry, "binary_sensor", "regeneration_active")
+    assert hass.states.get(entity_id).state == "off"
+
+    client.values["regeneration_step"] = 0
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20))
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "off"
+
+    client.values["regeneration_step"] = 10
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=40))
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "on"
+
+
+async def test_service_regeneration_counter_is_total_increasing(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    client.values["regeneration_count_since_service"] = 4
+    await _setup(hass, tcp_entry)
+    state = hass.states.get(
+        _entity_id(hass, tcp_entry, "sensor", "regeneration_count_since_service")
+    )
+    assert state.attributes["state_class"] == "total_increasing"
+
+
 async def test_failed_poll_marks_entities_unavailable_then_recovers(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

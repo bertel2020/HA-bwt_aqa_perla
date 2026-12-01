@@ -144,7 +144,7 @@ The entity ID is built from device name + entity name (Home Assistant's default 
 | Regeneration step | `sensor.bwt_aqa_perla_regeneration_step` | `0x04` | Current step as text; attributes `raw_value`, `normalized_step`, `flag_bit_7`, `short_code` |
 | Regenerating column | `sensor.bwt_aqa_perla_regenerating_column` | `0x04` | “None”, “Column 1” or “Column 2” from bit 7 of the regeneration step; only during regeneration steps 1–10 (confirmed on the appliance over five regenerations) |
 | Regenerant saving | `sensor.bwt_aqa_perla_regenerant_saving` | `0x14` | Raw value, unit not conclusively determined; optional |
-| Regeneration active | `binary_sensor.bwt_aqa_perla_regeneration_active` | derived | On while the step is not “columns in operation” |
+| Regeneration active | `binary_sensor.bwt_aqa_perla_regeneration_active` | derived | On during regeneration steps 1–10; the T-steps (e.g. “T-Power On”, which also run every few hours independent of a regeneration) do not count |
 | Device type | `sensor.bwt_aqa_perla_device_type` | `0x01` | Device type, e.g. “Aqua Perla”; diagnostic, optional |
 | Commissioning date | `sensor.bwt_aqa_perla_commissioning_date` | `0x15` | Commissioning date; diagnostic, optional |
 | Power electronics software version | `sensor.bwt_aqa_perla_power_electronics_software_version` | `0x19` | Power electronics version, e.g. `3.94`; diagnostic |

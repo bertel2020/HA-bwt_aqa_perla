@@ -16,6 +16,7 @@ from . import BwtAqaPerlaConfigEntry
 from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import BwtAqaPerlaCoordinator
 from .protocol import normalize_regeneration_step
+from .tracker import REGENERATION_LAST_STEP
 
 PARALLEL_UPDATES = 0
 
@@ -41,7 +42,7 @@ async def async_setup_entry(
 class BwtAqaPerlaRegenerationActive(
     CoordinatorEntity[BwtAqaPerlaCoordinator], BinarySensorEntity
 ):
-    """On while the appliance is not in normal operation."""
+    """On during the regeneration steps 1-10."""
 
     _attr_has_entity_name = True
     entity_description = REGENERATION_ACTIVE
@@ -68,9 +69,13 @@ class BwtAqaPerlaRegenerationActive(
 
     @property
     def is_on(self) -> bool | None:
-        """Return whether a regeneration step other than operation is active."""
+        """Return whether a real regeneration step (1-10) is active.
+
+        The T-steps (e.g. T-Power On), which also run every few hours outside
+        a regeneration, do not count.
+        """
 
         value = self.coordinator.data.get("regeneration_step")
         if not isinstance(value, int):
             return None
-        return normalize_regeneration_step(value) != 0
+        return 1 <= normalize_regeneration_step(value) <= REGENERATION_LAST_STEP

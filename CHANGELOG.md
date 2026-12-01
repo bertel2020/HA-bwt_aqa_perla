@@ -16,6 +16,8 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 - Neukonfiguration: Ein selbst vergebener Name des Eintrags bleibt erhalten; nur ein automatisch erzeugter Titel folgt der neuen Verbindung (auch beim Wechsel von TCP zu USB).
 - Unerwartete Fehler beim Prüfen der Verbindung werden ins Log geschrieben.
 - README: Hinweis, dass die Entity-IDs bei Serial over TCP den Host enthalten.
+- **Achtung:** Der Binärsensor „Regeneration aktiv“ ist nur noch während der Regenerationsschritte 1–10 an. Bisher war er bei jedem Schritt außer „Säulen in Betrieb“ an, also auch bei den T-Schritten (z. B. „T-Power On“), die etwa alle drei Stunden unabhängig von einer Regeneration laufen. Automationen auf „Regeneration läuft“ lösen dadurch nicht mehr mehrmals täglich aus.
+- **Achtung:** Der Sensor „Regenerationen seit Service“ hat jetzt die State-Class `total_increasing` (vorher `total`), damit der Service-Reset keine negative Differenz in der Langzeitstatistik erzeugt. Home Assistant kann dazu einen Hinweis in den Reparaturen anzeigen; die Statistik lässt sich dort korrigieren.
 
 ## 1.4.1 – 2026-11-30
 

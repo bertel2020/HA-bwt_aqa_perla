@@ -144,7 +144,7 @@ Die Entity-ID entsteht aus Gerätename + Entity-Name (Home Assistants Standard-S
 | Regenerationsschritt | `sensor.bwt_aqa_perla_regenerationsschritt` | `0x04` | Aktueller Schritt im Klartext; Attribute `raw_value`, `normalized_step`, `flag_bit_7`, `short_code` |
 | Regenerierende Säule | `sensor.bwt_aqa_perla_regenerierende_saule` | `0x04` | „Keine“, „Säule 1“ oder „Säule 2“ aus Bit 7 des Regenerationsschritts; nur bei den Regenerationsschritten 1–10 (an der Anlage über fünf Regenerationen bestätigt) |
 | Regeneriermitteleinsparung | `sensor.bwt_aqa_perla_regeneriermitteleinsparung` | `0x14` | Rohwert, Einheit nicht abschließend geklärt; optional |
-| Regeneration aktiv | `binary_sensor.bwt_aqa_perla_regeneration_aktiv` | abgeleitet | An, solange der Schritt nicht „Säulen in Betrieb“ ist |
+| Regeneration aktiv | `binary_sensor.bwt_aqa_perla_regeneration_aktiv` | abgeleitet | An während der Regenerationsschritte 1–10; die T-Schritte (z. B. „T-Power On“, laufen auch unabhängig von einer Regeneration alle paar Stunden) zählen nicht |
 | Gerätetyp | `sensor.bwt_aqa_perla_geratetyp` | `0x01` | Gerätetyp, z. B. „Aqua Perla“; Diagnose, optional |
 | Inbetriebnahmedatum | `sensor.bwt_aqa_perla_inbetriebnahmedatum` | `0x15` | Inbetriebnahmedatum; Diagnose, optional |
 | Softwareversion Leistungselektronik | `sensor.bwt_aqa_perla_softwareversion_leistungselektronik` | `0x19` | Version der Leistungselektronik, z. B. `3.94`; Diagnose |
