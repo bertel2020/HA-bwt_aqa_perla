@@ -144,6 +144,81 @@ async def test_unload_closes_client(
     assert client.closed == closed + 1
 
 
+async def test_failed_setup_closes_the_connection(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    client.fail = True
+    tcp_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(tcp_entry.entry_id)
+    await hass.async_block_till_done()
+    assert tcp_entry.state is ConfigEntryState.SETUP_RETRY
+    assert client.closed >= 1
+
+
+async def test_unknown_device_type_and_step_give_unknown_state(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    client.values["device_type"] = 99
+    client.values["regeneration_step"] = 45
+    await _setup(hass, tcp_entry)
+
+    assert (
+        hass.states.get(_entity_id(hass, tcp_entry, "sensor", "device_type")).state
+        == "unknown"
+    )
+    assert (
+        hass.states.get(
+            _entity_id(hass, tcp_entry, "sensor", "regeneration_step")
+        ).state
+        == "unknown"
+    )
+    binary = _entity_id(hass, tcp_entry, "binary_sensor", "regeneration_active")
+    assert hass.states.get(binary).state == "off"
+
+
+async def test_optional_sensor_appears_when_the_device_reports_it_later(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    now = [1000.0]
+    with patch(
+        "custom_components.bwt_aqa_perla.coordinator.time.monotonic",
+        side_effect=lambda: now[0],
+    ):
+        await _setup(hass, tcp_entry)
+        assert _entity_id(hass, tcp_entry, "sensor", "peak_flow_today") is None
+
+        client.values["peak_flow_today"] = 7
+        now[0] += 100
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20))
+        await hass.async_block_till_done()
+
+    entity_id = _entity_id(hass, tcp_entry, "sensor", "peak_flow_today")
+    assert entity_id is not None
+    assert hass.states.get(entity_id).state not in ("unknown", "unavailable")
+
+
+async def test_value_that_stops_being_reported_expires_after_three_misses(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    now = [1000.0]
+    with patch(
+        "custom_components.bwt_aqa_perla.coordinator.time.monotonic",
+        side_effect=lambda: now[0],
+    ):
+        await _setup(hass, tcp_entry)
+        entity_id = _entity_id(hass, tcp_entry, "sensor", "total_water_consumption")
+        del client.values["total_water_consumption"]
+
+        for poll in range(1, 4):
+            now[0] += 100
+            async_fire_time_changed(
+                hass, dt_util.utcnow() + timedelta(seconds=20 * poll)
+            )
+            await hass.async_block_till_done()
+            expected = "5000" if poll < 3 else "unavailable"
+            assert hass.states.get(entity_id).state == expected
+
+
 async def test_diagnostics_redacts_target(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

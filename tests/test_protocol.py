@@ -176,3 +176,36 @@ def test_new_optional_values_decode() -> None:
     assert week.optional and peak.optional
     assert protocol.decode_value(b"\x2a", week) == 42
     assert protocol.decode_value((1500).to_bytes(2, "little"), peak) == 1500
+
+
+def test_build_frame_rejects_oversized_payload() -> None:
+    with pytest.raises(ValueError):
+        protocol.build_frame(0x08, bytes(256))
+
+
+def test_parse_frame_rejects_malformed_frames() -> None:
+    good = protocol.build_frame(0x08, b"\x01\x00")
+    with pytest.raises(protocol.BwtProtocolError, match="shorter"):
+        protocol.parse_frame(good[:4])
+    with pytest.raises(protocol.BwtProtocolError, match="boundary"):
+        protocol.parse_frame(b"\x00" + good[1:])
+    with pytest.raises(protocol.BwtProtocolError, match="boundary"):
+        protocol.parse_frame(good[:-1] + b"\x00")
+    with pytest.raises(protocol.BwtProtocolError, match="length mismatch"):
+        protocol.parse_frame(good[:2] + b"\x05" + good[3:])
+
+
+def test_decode_value_rejects_empty_payload() -> None:
+    spec = next(
+        s for s in protocol.QUERY_SPECS if s.value_type is protocol.ValueType.ASCII
+    )
+    with pytest.raises(protocol.BwtResponseError, match="no data"):
+        protocol.decode_value(b"", spec)
+
+
+def test_decode_value_rejects_non_ascii_text() -> None:
+    spec = next(
+        s for s in protocol.QUERY_SPECS if s.value_type is protocol.ValueType.ASCII
+    )
+    with pytest.raises(protocol.BwtResponseError, match="invalid ASCII"):
+        protocol.decode_value(b"\xff\xfe", spec)

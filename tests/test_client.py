@@ -7,6 +7,7 @@ import importlib.util
 import sys
 import types
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -177,3 +178,116 @@ def test_default_command_delay_matches_softcontrol_pace() -> None:
     assert client_module.COMMAND_DELAY == 0.2
     client = client_module.BwtAqaPerlaClient(lambda: None)  # type: ignore[arg-type]
     assert client._command_delay == 0.2
+
+
+async def test_connect_failure_raises_connect_error_and_read_aborts_at_once() -> None:
+    attempts = 0
+
+    async def factory():
+        nonlocal attempts
+        attempts += 1
+        raise OSError("unreachable")
+
+    client = client_module.BwtAqaPerlaClient(factory, response_timeout=0.2)
+    with pytest.raises(client_module.BwtConnectError, match="unreachable"):
+        await client.async_query(SPEC)
+    assert client._writer is None
+
+    attempts = 0
+    with pytest.raises(client_module.BwtConnectError):
+        await client.async_read(list(protocol.QUERY_SPECS))
+    assert attempts == 1
+
+
+async def test_closed_connection_raises_connection_error() -> None:
+    class HangUpWriter(FakeWriter):
+        def write(self, data: bytes) -> None:
+            self._reader.feed_eof()
+
+    async def factory():
+        reader = asyncio.StreamReader()
+        return reader, HangUpWriter(reader, b"")
+
+    client = client_module.BwtAqaPerlaClient(factory, response_timeout=0.2)
+    with pytest.raises(client_module.BwtConnectionError):
+        await client.async_query(SPEC)
+    assert client._writer is None
+
+
+async def test_wrong_payload_length_raises_protocol_error_and_closes() -> None:
+    wrong = protocol.build_frame(SPEC.command, b"\x01")  # spec expects 2 bytes
+    client = make_client(wrong)
+    with pytest.raises(protocol.BwtProtocolError):
+        await client.async_query(SPEC)
+    assert client._writer is None
+
+
+async def test_close_ignores_errors_while_closing() -> None:
+    class BrokenWriter(FakeWriter):
+        async def wait_closed(self) -> None:
+            raise OSError("already gone")
+
+    async def factory():
+        reader = asyncio.StreamReader()
+        return reader, BrokenWriter(reader, RESPONSE)
+
+    client = client_module.BwtAqaPerlaClient(factory, response_timeout=0.2)
+    await client.async_connect()
+    await client.async_close()
+    assert client._writer is None
+    await client.async_close()  # closing twice is harmless
+
+
+async def test_tcp_client_talks_to_a_real_socket(socket_enabled) -> None:
+    async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
+        assert await reader.readexactly(5) == QUERY
+        writer.write(RESPONSE)
+        await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(handle, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        client = client_module.BwtAqaPerlaClient.for_tcp(
+            "127.0.0.1", port, response_timeout=2
+        )
+        assert await client.async_query(SPEC) == 1234
+        await client.async_close()
+    finally:
+        server.close()
+        await server.wait_closed()
+
+
+async def test_tcp_client_cannot_connect_to_closed_port(socket_enabled) -> None:
+    server = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    server.close()
+    await server.wait_closed()
+    client = client_module.BwtAqaPerlaClient.for_tcp(
+        "127.0.0.1", port, response_timeout=2
+    )
+    with pytest.raises(client_module.BwtConnectError):
+        await client.async_query(SPEC)
+
+
+async def test_serial_client_opens_the_device_with_8n1_settings() -> None:
+    reader = asyncio.StreamReader()
+    writer = FakeWriter(reader, RESPONSE)
+    with patch(
+        "serial_asyncio_fast.open_serial_connection",
+        new=AsyncMock(return_value=(reader, writer)),
+    ) as opener:
+        client = client_module.BwtAqaPerlaClient.for_serial(
+            "/dev/ttyUSB0", 9600, response_timeout=0.2
+        )
+        assert await client.async_query(SPEC) == 1234
+    opener.assert_awaited_once_with(
+        url="/dev/ttyUSB0",
+        baudrate=9600,
+        bytesize=8,
+        parity="N",
+        stopbits=1,
+        xonxoff=False,
+        rtscts=False,
+        dsrdtr=False,
+    )

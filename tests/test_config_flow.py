@@ -13,6 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.bwt_aqa_perla import migrate_legacy_data
 from custom_components.bwt_aqa_perla.const import DOMAIN
+from custom_components.bwt_aqa_perla.protocol import BwtProtocolError
 
 from .conftest import FakeClient
 
@@ -171,6 +172,32 @@ async def test_unexpected_validation_error_is_logged(
     assert result["errors"] == {"base": "unknown"}
     assert "Unexpected exception while validating" in caplog.text
     assert "boom" in caplog.text
+
+
+async def test_invalid_response_is_reported(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    client.query_error = BwtProtocolError("garbage")
+    result = await _start_tcp(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_response"}
+
+
+async def test_usb_flow_shows_connection_error(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    client.fail = True
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "usb"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"serial_port": "/dev/ttyUSB0", "baudrate": "9600"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "cannot_connect"}
 
 
 def _usb_entry(port: str = "/dev/ttyUSB0") -> MockConfigEntry:
