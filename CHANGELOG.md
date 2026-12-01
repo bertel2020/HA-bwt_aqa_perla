@@ -4,7 +4,7 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
-## Unveröffentlicht
+## 1.5.0 – 2026-12-01
 
 ### Achtung beim Update
 
