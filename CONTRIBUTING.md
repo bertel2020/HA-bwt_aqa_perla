@@ -36,15 +36,18 @@ firmware cannot make the core readings unavailable.
 
 ## Translations
 
-`strings.json` and `translations/de.json` carry the German texts,
-`translations/en.json` the English ones. Enum states (device type,
+`strings.json` and `translations/en.json` carry the English texts (they are
+identical), `translations/de.json` the German ones. Enum states (device type,
 regeneration step) are translated through `state` keys, so new values must be
 added to all three files.
 
 ## Continuous integration
 
-`.github/workflows/validate.yml` runs on every push and pull request:
+`.github/workflows/validate.yml` runs on every push to `main`, on pull requests and daily:
 
 - HACS validation of the repository.
 - Hassfest validation against Home Assistant's integration requirements.
-- `ruff` (lint and format check) and `pytest`.
+- `ruff` (lint and format check) and `pytest` with a coverage report.
+
+`.github/workflows/release-asset.yml` refuses to attach the ZIP when the
+`manifest.json` version does not match the release tag.

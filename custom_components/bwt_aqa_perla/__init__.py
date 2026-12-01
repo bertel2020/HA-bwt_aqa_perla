@@ -95,7 +95,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.config_entries.async_update_entry(
             entry, data=data, options=options, unique_id=unique_id, minor_version=3
         )
-    return True
+    # An entry written by a newer version cannot be understood here.
+    return entry.version == 1
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BwtAqaPerlaConfigEntry) -> bool:

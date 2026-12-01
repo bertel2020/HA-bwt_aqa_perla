@@ -53,6 +53,9 @@
     }
   },
   "options": {
+    "error": {
+      "fast_interval_too_long": "The regeneration polling interval must not be longer than the polling interval."
+    },
     "step": {
       "init": {
         "title": "Polling intervals",

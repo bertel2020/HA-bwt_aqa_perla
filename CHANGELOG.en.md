@@ -19,6 +19,10 @@ All notable changes to this project are documented here.
 - **Heads-up:** The “Regeneration active” binary sensor is now on only during regeneration steps 1–10. Previously it was on for every step except “columns in operation”, including the T-steps (e.g. “T-Power On”) that run about every three hours independent of a regeneration. Automations on “regeneration running” therefore no longer trigger several times a day.
 - **Heads-up:** The “Regenerations since service” sensor now uses state class `total_increasing` (previously `total`) so the service reset no longer produces a negative difference in long-term statistics. Home Assistant may show a repair notice for this; the statistics can be fixed there.
 - After a longer outage (three failed polls in a row) the old values are discarded. If the device then answers only partially, the remaining sensors no longer show hours-old values as current but become unavailable.
+- Options: a regeneration polling interval longer than the polling interval is now rejected (it was silently ignored before).
+- The device now shows the firmware version (power electronics).
+- Closing the connection no longer waits indefinitely for the peer.
+- README: note that IPv6 addresses are not supported; translations and documentation harmonized.
 
 ## 1.4.1 – 2026-11-30
 

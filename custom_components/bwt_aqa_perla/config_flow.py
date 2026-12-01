@@ -274,8 +274,13 @@ class BwtAqaPerlaOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Manage integration options."""
 
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=_normalize(user_input))
+            user_input = _normalize(user_input)
+            if user_input[CONF_FAST_POLL_INTERVAL] > user_input[CONF_POLL_INTERVAL]:
+                errors["base"] = "fast_interval_too_long"
+            else:
+                return self.async_create_entry(data=user_input)
 
         options = self.config_entry.options
         return self.async_show_form(
@@ -304,4 +309,5 @@ class BwtAqaPerlaOptionsFlow(OptionsFlowWithReload):
                     ): bool,
                 }
             ),
+            errors=errors,
         )

@@ -53,10 +53,13 @@
     }
   },
   "options": {
+    "error": {
+      "fast_interval_too_long": "Das Regenerations-Abfrageintervall darf nicht länger sein als das Abfrageintervall."
+    },
     "step": {
       "init": {
         "title": "Abfrageintervalle",
-        "description": "Intervall für alle Werte außer dem Regenerationsschritt (mindestens 30 s) und für den Regenerationsschritt (mindestens 5 s). Standardmäßig wird die Verbindung nach jeder Abfrage geschlossen, damit eine ser2net-Brücke für einen zweiten Client frei bleibt; „Verbindung dauerhaft offen halten“ lässt sie zwischen den Abfragen bestehen. Änderungen laden die Integration automatisch neu. Port, Host und Baudrate ändert man über „Neu konfigurieren“.",
+        "description": "Intervall für alle Werte außer dem Regenerationsschritt (mindestens 30 s) und für den Regenerationsschritt (mindestens 5 s). Standardmäßig wird die Verbindung nach jeder Abfrage geschlossen, damit eine ser2net-Bridge für einen zweiten Client frei bleibt; „Verbindung dauerhaft offen halten“ lässt sie zwischen den Abfragen bestehen. Änderungen laden die Integration automatisch neu. Port, Host und Baudrate ändert man über „Neu konfigurieren“.",
         "data": {
           "poll_interval": "Abfrageintervall",
           "fast_poll_interval": "Abfrageintervall Regeneration",

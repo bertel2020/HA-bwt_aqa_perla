@@ -18,13 +18,11 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import BwtAqaPerlaConfigEntry
-from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import BwtAqaPerlaCoordinator
+from .entity import BwtAqaPerlaEntity
 from .protocol import normalize_regeneration_step
 
 PARALLEL_UPDATES = 0
@@ -236,6 +234,8 @@ async def async_setup_entry(
             for description in SENSOR_DESCRIPTIONS
             if description.key in coordinator.data and description.key not in known_keys
         ]
+        if not new_descriptions:
+            return
         known_keys.update(description.key for description in new_descriptions)
         async_add_entities(
             BwtAqaPerlaSensor(coordinator, entry, description)
@@ -251,10 +251,8 @@ async def async_setup_entry(
     )
 
 
-class BwtAqaPerlaSensor(CoordinatorEntity[BwtAqaPerlaCoordinator], SensorEntity):
+class BwtAqaPerlaSensor(BwtAqaPerlaEntity, SensorEntity):
     """Representation of one BWT value."""
-
-    _attr_has_entity_name = True
 
     def __init__(
         self,
@@ -264,15 +262,9 @@ class BwtAqaPerlaSensor(CoordinatorEntity[BwtAqaPerlaCoordinator], SensorEntity)
     ) -> None:
         """Initialize the sensor."""
 
-        super().__init__(coordinator)
+        super().__init__(coordinator, entry)
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            manufacturer=MANUFACTURER,
-            model=MODEL,
-            name=entry.title,
-        )
 
     @property
     def available(self) -> bool:

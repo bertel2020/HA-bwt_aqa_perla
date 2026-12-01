@@ -72,7 +72,7 @@ Settings → Devices & services → Add integration → **BWT AQA Perla**. Befor
 
 1. Choose **USB / serial** or **Network (ser2net / TCP)** in the menu.
    - USB / serial: pick the port from the list, baud rate (default `9600`).
-   - Network: host/IP and raw TCP port (default `8899`).
+   - Network: host/IP and raw TCP port (default `8899`). Host names and IPv4 addresses are supported, IPv6 addresses are not.
 2. The polling intervals (default 60 s, and 15 s for the regeneration step) can be changed afterwards via **Configure**.
 
 ### USB / serial

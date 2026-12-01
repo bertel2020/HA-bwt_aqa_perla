@@ -2,6 +2,7 @@ name: Validate
 
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: "0 0 * * *"
@@ -46,5 +47,5 @@ jobs:
         run: ruff check .
       - name: Ruff format
         run: ruff format --check .
-      - name: Pytest
-        run: pytest
+      - name: Pytest with coverage
+        run: pytest --cov=custom_components/bwt_aqa_perla --cov-report=term-missing

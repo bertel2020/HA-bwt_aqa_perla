@@ -6,6 +6,8 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Sequence
 
+import serial_asyncio_fast
+
 from .protocol import (
     END_BYTE,
     START_BYTE,
@@ -75,9 +77,7 @@ class BwtAqaPerlaClient:
         """Create a client using a local serial device."""
 
         async def open_serial() -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
-            from serial_asyncio_fast import open_serial_connection
-
-            return await open_serial_connection(
+            return await serial_asyncio_fast.open_serial_connection(
                 url=device,
                 baudrate=baudrate,
                 bytesize=8,
@@ -110,8 +110,9 @@ class BwtAqaPerlaClient:
             return
         writer.close()
         try:
-            await writer.wait_closed()
-        except OSError, RuntimeError:
+            async with asyncio.timeout(self._response_timeout):
+                await writer.wait_closed()
+        except OSError, RuntimeError, TimeoutError:
             pass
 
     async def _async_read_frame(self, command: int, echo: bytes) -> bytes:

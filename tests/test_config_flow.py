@@ -267,6 +267,25 @@ async def test_options_flow_saves_intervals(
     }
 
 
+async def test_options_flow_rejects_fast_interval_longer_than_poll_interval(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    tcp_entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(tcp_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"poll_interval": 30, "fast_poll_interval": 60, "keep_connection_open": False},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "fast_interval_too_long"}
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"poll_interval": 60, "fast_poll_interval": 60, "keep_connection_open": False},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
 async def test_options_change_reloads_entry(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

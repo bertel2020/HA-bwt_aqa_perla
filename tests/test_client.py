@@ -291,3 +291,18 @@ async def test_serial_client_opens_the_device_with_8n1_settings() -> None:
         rtscts=False,
         dsrdtr=False,
     )
+
+
+async def test_close_does_not_hang_when_the_peer_never_finishes_closing() -> None:
+    class StuckWriter(FakeWriter):
+        async def wait_closed(self) -> None:
+            await asyncio.sleep(60)
+
+    async def factory():
+        reader = asyncio.StreamReader()
+        return reader, StuckWriter(reader, RESPONSE)
+
+    client = client_module.BwtAqaPerlaClient(factory, response_timeout=0.05)
+    await client.async_connect()
+    await asyncio.wait_for(client.async_close(), timeout=2)
+    assert client._writer is None

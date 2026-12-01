@@ -8,13 +8,11 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import BwtAqaPerlaConfigEntry
-from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import BwtAqaPerlaCoordinator
+from .entity import BwtAqaPerlaEntity
 from .protocol import normalize_regeneration_step
 from .tracker import REGENERATION_LAST_STEP
 
@@ -39,12 +37,9 @@ async def async_setup_entry(
     )
 
 
-class BwtAqaPerlaRegenerationActive(
-    CoordinatorEntity[BwtAqaPerlaCoordinator], BinarySensorEntity
-):
+class BwtAqaPerlaRegenerationActive(BwtAqaPerlaEntity, BinarySensorEntity):
     """On during the regeneration steps 1-10."""
 
-    _attr_has_entity_name = True
     entity_description = REGENERATION_ACTIVE
 
     def __init__(
@@ -52,14 +47,8 @@ class BwtAqaPerlaRegenerationActive(
     ) -> None:
         """Initialize the binary sensor."""
 
-        super().__init__(coordinator)
+        super().__init__(coordinator, entry)
         self._attr_unique_id = f"{entry.entry_id}_{REGENERATION_ACTIVE.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            manufacturer=MANUFACTURER,
-            model=MODEL,
-            name=entry.title,
-        )
 
     @property
     def available(self) -> bool:

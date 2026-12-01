@@ -72,7 +72,7 @@ Einstellungen → Geräte & Dienste → Integration hinzufügen → **BWT AQA Pe
 
 1. Im Menü **USB / seriell** oder **Netzwerk (ser2net / TCP)** wählen.
    - USB / seriell: Port aus der Liste wählen, Baudrate (Standard `9600`).
-   - Netzwerk: Host/IP und Raw-TCP-Port (Standard `8899`).
+   - Netzwerk: Host/IP und Raw-TCP-Port (Standard `8899`). Hostnamen und IPv4-Adressen werden unterstützt, IPv6-Adressen nicht.
 2. Die Abfrageintervalle (Standard 60 s und 15 s für den Regenerationsschritt) lassen sich danach über **Konfigurieren** ändern.
 
 ### USB / seriell
@@ -112,7 +112,7 @@ In der Integration **Netzwerk (ser2net / TCP)** wählen, den Host des Rechners u
 |---|---:|---|---|
 | Abfrageintervall | 60 s | 30–3600 s | Intervall für alle Werte außer dem Regenerationsschritt |
 | Abfrageintervall Regeneration | 15 s | 5–3600 s | Intervall für den Regenerationsschritt |
-| Verbindung dauerhaft offen halten | aus | an/aus | Standardmäßig wird die Verbindung nach jeder Abfrage geschlossen, damit eine ser2net-Brücke für einen zweiten Client (z. B. IP-Symcon) frei bleibt. Ist die Option an, bleibt sie zwischen den Abfragen offen; ein zweiter Client wird dann ausgesperrt, wenn die Brücke nur eine Verbindung erlaubt. |
+| Verbindung dauerhaft offen halten | aus | an/aus | Standardmäßig wird die Verbindung nach jeder Abfrage geschlossen, damit eine ser2net-Bridge für einen zweiten Client (z. B. IP-Symcon) frei bleibt. Ist die Option an, bleibt sie zwischen den Abfragen offen; ein zweiter Client wird dann ausgesperrt, wenn die Bridge nur eine Verbindung erlaubt. |
 
 Änderungen laden die Integration automatisch neu.
 
