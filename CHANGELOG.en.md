@@ -23,6 +23,7 @@ All notable changes to this project are documented here.
 - The device now shows the firmware version (power electronics).
 - Closing the connection no longer waits indefinitely for the peer.
 - README: note that IPv6 addresses are not supported; translations and documentation harmonized.
+- Reconfigure: if the target (port or host) stays the same, the running connection briefly frees it for the check. Before, the check failed with “cannot connect” when a bridge allows only one connection or the serial port was already in use.
 
 ## 1.4.1 – 2026-11-30
 

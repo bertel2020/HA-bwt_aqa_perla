@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from unittest.mock import patch
 
 import pytest
@@ -35,6 +36,7 @@ class FakeClient:
         self.query_error: Exception | None = None
         self.last_frames = {0x08: "0D 08 02 78 00 8F 0A"}
         self.closed = 0
+        self.exclusive_entered = 0
         self.calls: list[list[str]] = []
 
     async def async_query(self, spec):
@@ -49,6 +51,11 @@ class FakeClient:
         if self.fail:
             raise BwtConnectionError("boom")
         return {s.key: self.values[s.key] for s in specs if s.key in self.values}
+
+    @asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        self.exclusive_entered += 1
+        yield
 
     async def async_close(self) -> None:
         self.closed += 1

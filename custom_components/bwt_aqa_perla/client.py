@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from contextlib import asynccontextmanager
 
 import serial_asyncio_fast
 
@@ -114,6 +115,19 @@ class BwtAqaPerlaClient:
                 await writer.wait_closed()
         except OSError, RuntimeError, TimeoutError:
             pass
+
+    @asynccontextmanager
+    async def exclusive(self) -> AsyncIterator[None]:
+        """Hold the client idle with its connection closed.
+
+        Lets a config flow test the same serial port or single-connection
+        bridge without competing with the running entry. Polls wait until the
+        block ends and then reconnect on demand.
+        """
+
+        async with self._lock:
+            await self.async_close()
+            yield
 
     async def _async_read_frame(self, command: int, echo: bytes) -> bytes:
         """Read the response to `command`, resynchronizing on every 0x0D.

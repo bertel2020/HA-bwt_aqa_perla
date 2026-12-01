@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import nullcontext
 from typing import Any
 from urllib.parse import urlparse
 
@@ -10,6 +11,7 @@ import voluptuous as vol
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
@@ -30,7 +32,7 @@ from homeassistant.helpers.selector import (
 )
 
 from . import create_client
-from .client import BwtConnectionError
+from .client import BwtAqaPerlaClient, BwtConnectionError
 from .const import (
     CONF_BAUDRATE,
     CONF_FAST_POLL_INTERVAL,
@@ -203,12 +205,29 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_BAUDRATE: str(data.get(CONF_BAUDRATE, DEFAULT_BAUDRATE)),
         }
 
+    def _running_client_for(self, data: dict[str, Any]) -> BwtAqaPerlaClient | None:
+        """Return the loaded entry's client if it uses the same target."""
+
+        if self.source != SOURCE_RECONFIGURE:
+            return None
+        entry = self._get_reconfigure_entry()
+        if (
+            entry.state is not ConfigEntryState.LOADED
+            or entry.data.get(CONF_SERIAL_PORT) != data[CONF_SERIAL_PORT]
+        ):
+            return None
+        return entry.runtime_data.client
+
     async def _async_validate(self, data: dict[str, Any]) -> str | None:
         """Connect and read one documented value before saving."""
 
         client = create_client(data)
+        running = self._running_client_for(data)
         try:
-            await client.async_query(_query_spec("water_consumption_24h"))
+            # Free the target if the running entry holds it, so a bridge with
+            # a single connection or the same serial port can be tested.
+            async with running.exclusive() if running else nullcontext():
+                await client.async_query(_query_spec("water_consumption_24h"))
         except BwtConnectionError:
             return "cannot_connect"
         except BwtProtocolError:

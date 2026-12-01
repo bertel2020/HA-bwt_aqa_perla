@@ -306,3 +306,17 @@ async def test_close_does_not_hang_when_the_peer_never_finishes_closing() -> Non
     await client.async_connect()
     await asyncio.wait_for(client.async_close(), timeout=2)
     assert client._writer is None
+
+
+async def test_exclusive_closes_the_connection_and_blocks_queries() -> None:
+    client = make_client(RESPONSE)
+    assert await client.async_query(SPEC) == 1234
+    assert client._writer is not None
+
+    async with client.exclusive():
+        assert client._writer is None
+        waiting = asyncio.create_task(client.async_query(SPEC))
+        await asyncio.sleep(0.05)
+        assert not waiting.done()
+
+    assert await waiting == 1234

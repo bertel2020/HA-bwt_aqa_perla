@@ -211,6 +211,42 @@ def _usb_entry(port: str = "/dev/ttyUSB0") -> MockConfigEntry:
     )
 
 
+async def test_reconfigure_frees_the_running_connection_for_the_same_target(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    entry = _usb_entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "usb"}
+    )
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"serial_port": "/dev/ttyUSB0", "baudrate": "19200"}
+    )
+    assert client.exclusive_entered == 1
+
+
+async def test_reconfigure_to_another_target_leaves_the_running_connection_alone(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    tcp_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(tcp_entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await tcp_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "tcp"}
+    )
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"host": "192.0.2.20", "tcp_port": 8899}
+    )
+    assert client.exclusive_entered == 0
+
+
 async def test_reconfigure_baudrate_only_keeps_port(
     hass: HomeAssistant, client: FakeClient
 ) -> None:
