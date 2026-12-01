@@ -6,25 +6,28 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+### Breaking changes
+
+- The “Regeneration active” binary sensor is now on only during regeneration steps 1–10. Previously it was on for every step except “columns in operation”, including the T-steps (e.g. “T-Power On”) that run about every three hours independent of a regeneration. Automations on “regeneration running” therefore no longer trigger several times a day.
+- The “Regenerations since service” sensor now uses state class `total_increasing` (previously `total`) so the service reset no longer produces a negative difference in long-term statistics. Home Assistant may show a repair notice for this; the statistics can be fixed there.
+
+### New
+
+- The device shows the firmware version (power electronics).
+- Options: a regeneration polling interval longer than the polling interval is now rejected (it was silently ignored before).
+
 ### Fixed
 
-- The diagnostics download now also works when setup fails (instead of erroring out); it then includes the entry's state.
-- A stray `0x0D` byte or the tail of a foreign telegram (e.g. from a second client on the bridge) no longer makes a valid response get lost; the parser resynchronizes.
-- If the device does not answer at all (powered off, wrong baud rate), the poll now aborts after three unanswered commands (about 9 s instead of about 60 s).
-- The “Failed polls” sensor now updates during an ongoing outage (previously only after recovery).
+- The diagnostics download now also works when setup fails, instead of erroring out; it then includes the entry's state.
+- A stray `0x0D` byte or the tail of a foreign telegram (e.g. from a second client on the bridge) no longer makes a valid response get lost.
+- If the device does not answer at all (powered off, wrong baud rate), the poll aborts after three unanswered commands (about 9 s instead of about 60 s).
+- After a longer outage (three failed polls in a row) the old values are discarded. If the device then answers only partially, the remaining sensors are unavailable instead of showing hours-old values as current.
+- The “Failed polls” sensor now updates during an ongoing outage.
 - The “no data” repair issue now also appears when the outage already exists at startup or reload, and is removed when the integration entry is deleted.
-- Reconfiguring: a name you gave the entry is kept; only an automatically generated title follows the new connection (also when switching from TCP to USB).
+- Reconfigure: a name you gave the entry is kept; only an automatically generated title follows the new connection (also when switching from TCP to USB).
+- Reconfigure: if the target stays the same, the running connection briefly frees it for the check. Before, the check failed with “cannot connect” when a bridge allows only one connection or the serial port was in use.
+- The host name for serial over TCP is stored in lower case; the same host in a different spelling counts as already configured. The error for an invalid host names the restrictions (no IPv6, no port, no path).
 - Unexpected errors while validating the connection are now logged.
-- README: note that entity IDs contain the host with serial over TCP.
-- **Heads-up:** The “Regeneration active” binary sensor is now on only during regeneration steps 1–10. Previously it was on for every step except “columns in operation”, including the T-steps (e.g. “T-Power On”) that run about every three hours independent of a regeneration. Automations on “regeneration running” therefore no longer trigger several times a day.
-- **Heads-up:** The “Regenerations since service” sensor now uses state class `total_increasing` (previously `total`) so the service reset no longer produces a negative difference in long-term statistics. Home Assistant may show a repair notice for this; the statistics can be fixed there.
-- After a longer outage (three failed polls in a row) the old values are discarded. If the device then answers only partially, the remaining sensors no longer show hours-old values as current but become unavailable.
-- Options: a regeneration polling interval longer than the polling interval is now rejected (it was silently ignored before).
-- The device now shows the firmware version (power electronics).
-- Closing the connection no longer waits indefinitely for the peer.
-- README: note that IPv6 addresses are not supported; translations and documentation harmonized.
-- Reconfigure: if the target (port or host) stays the same, the running connection briefly frees it for the check. Before, the check failed with “cannot connect” when a bridge allows only one connection or the serial port was already in use.
-- The host name for serial over TCP is stored in lower case; the same host in a different spelling now counts as already configured (no duplicate entry). The error for an invalid host now names the restrictions (no IPv6, no port, no path).
 
 ## 1.4.1 – 2026-11-30
 

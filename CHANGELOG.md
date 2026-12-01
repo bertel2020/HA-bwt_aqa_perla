@@ -6,25 +6,28 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
 ## Unveröffentlicht
 
+### Achtung beim Update
+
+- Der Binärsensor „Regeneration aktiv“ ist nur noch während der Regenerationsschritte 1–10 an. Bisher war er bei jedem Schritt außer „Säulen in Betrieb“ an, also auch bei den T-Schritten (z. B. „T-Power On“), die etwa alle drei Stunden unabhängig von einer Regeneration laufen. Automationen auf „Regeneration läuft“ lösen dadurch nicht mehr mehrmals täglich aus.
+- Der Sensor „Regenerationen seit Service“ hat jetzt die State-Class `total_increasing` (vorher `total`), damit der Service-Reset keine negative Differenz in der Langzeitstatistik erzeugt. Home Assistant kann dazu einen Hinweis in den Reparaturen anzeigen; die Statistik lässt sich dort korrigieren.
+
+### Neu
+
+- Das Gerät zeigt die Firmwareversion (Leistungselektronik) an.
+- Optionen: Ein Regenerations-Abfrageintervall, das länger als das Abfrageintervall ist, wird abgelehnt (es wurde bisher stillschweigend ignoriert).
+
 ### Behoben
 
-- Der Diagnose-Download funktioniert jetzt auch, wenn die Einrichtung fehlschlägt (statt mit einem Fehler abzubrechen); er enthält dann den Zustand des Eintrags.
-- Ein Stör-Byte `0x0D` oder der Rest eines fremden Telegramms (z. B. von einem zweiten Client an der Bridge) lässt eine gültige Antwort nicht mehr verloren gehen; der Parser synchronisiert sich neu.
+- Der Diagnose-Download funktioniert jetzt auch, wenn die Einrichtung fehlschlägt, statt mit einem Fehler abzubrechen; er enthält dann den Zustand des Eintrags.
+- Ein Stör-Byte `0x0D` oder der Rest eines fremden Telegramms (z. B. von einem zweiten Client an der Bridge) lässt eine gültige Antwort nicht mehr verloren gehen.
 - Antwortet das Gerät gar nicht (ausgeschaltet, falsche Baudrate), bricht die Abfrage nach drei erfolglosen Befehlen ab (etwa 9 s statt etwa 60 s).
-- Der Sensor „Fehlgeschlagene Abfragen“ wird auch während eines andauernden Ausfalls aktualisiert (vorher erst nach der Erholung).
+- Nach einem längeren Ausfall (drei fehlgeschlagene Abfragen in Folge) werden die alten Werte verworfen. Antwortet das Gerät danach nur teilweise, sind die übrigen Sensoren nicht verfügbar, statt stundenalte Werte als aktuell zu zeigen.
+- Der Sensor „Fehlgeschlagene Abfragen“ wird auch während eines andauernden Ausfalls aktualisiert.
 - Der Reparaturhinweis „Keine Daten“ erscheint auch, wenn der Ausfall schon beim Start oder bei einem Neuladen besteht, und wird beim Entfernen der Integration gelöscht.
-- Neukonfiguration: Ein selbst vergebener Name des Eintrags bleibt erhalten; nur ein automatisch erzeugter Titel folgt der neuen Verbindung (auch beim Wechsel von TCP zu USB).
+- Neu konfigurieren: Ein selbst vergebener Name des Eintrags bleibt erhalten; nur ein automatisch erzeugter Titel folgt der neuen Verbindung (auch beim Wechsel von TCP zu USB).
+- Neu konfigurieren: Bleibt das Ziel gleich, gibt die laufende Verbindung es für die Prüfung kurz frei. Bisher scheiterte die Prüfung mit „Verbindung fehlgeschlagen“, wenn eine Bridge nur eine Verbindung erlaubt oder der serielle Port belegt war.
+- Der Hostname bei „Serial over TCP“ wird kleingeschrieben gespeichert; derselbe Host in anderer Schreibweise gilt als bereits konfiguriert. Die Fehlermeldung bei ungültigem Host nennt die Einschränkungen (kein IPv6, kein Port, kein Pfad).
 - Unerwartete Fehler beim Prüfen der Verbindung werden ins Log geschrieben.
-- README: Hinweis, dass die Entity-IDs bei Serial over TCP den Host enthalten.
-- **Achtung:** Der Binärsensor „Regeneration aktiv“ ist nur noch während der Regenerationsschritte 1–10 an. Bisher war er bei jedem Schritt außer „Säulen in Betrieb“ an, also auch bei den T-Schritten (z. B. „T-Power On“), die etwa alle drei Stunden unabhängig von einer Regeneration laufen. Automationen auf „Regeneration läuft“ lösen dadurch nicht mehr mehrmals täglich aus.
-- **Achtung:** Der Sensor „Regenerationen seit Service“ hat jetzt die State-Class `total_increasing` (vorher `total`), damit der Service-Reset keine negative Differenz in der Langzeitstatistik erzeugt. Home Assistant kann dazu einen Hinweis in den Reparaturen anzeigen; die Statistik lässt sich dort korrigieren.
-- Nach einem längeren Ausfall (drei fehlgeschlagene Abfragen in Folge) werden die alten Werte verworfen. Antwortet das Gerät danach nur teilweise, zeigen die übrigen Sensoren nicht mehr stundenalte Werte als aktuell, sondern sind nicht verfügbar.
-- Optionen: Ein Regenerations-Abfrageintervall, das länger als das Abfrageintervall ist, wird abgelehnt (es wurde bisher stillschweigend ignoriert).
-- Das Gerät zeigt jetzt die Firmwareversion (Leistungselektronik) an.
-- Beim Schließen der Verbindung wartet die Integration nicht mehr unbegrenzt auf die Gegenstelle.
-- README: Hinweis, dass IPv6-Adressen nicht unterstützt werden; Übersetzungen und Dokumentation vereinheitlicht.
-- Neu konfigurieren: Bleibt das Ziel (Port bzw. Host) gleich, gibt die laufende Verbindung es für die Prüfung kurz frei. Bisher scheiterte die Prüfung mit „Verbindung fehlgeschlagen“, wenn eine Bridge nur eine Verbindung erlaubt oder der serielle Port bereits belegt war.
-- Der Hostname bei „Serial over TCP“ wird kleingeschrieben gespeichert; derselbe Host in anderer Schreibweise gilt nun als bereits konfiguriert (kein doppelter Eintrag mehr). Die Fehlermeldung bei ungültigem Host nennt die Einschränkungen (kein IPv6, kein Port, kein Pfad).
 
 ## 1.4.1 – 2026-11-30
 
