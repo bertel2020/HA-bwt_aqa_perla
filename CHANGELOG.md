@@ -13,6 +13,9 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 - Antwortet das Gerät gar nicht (ausgeschaltet, falsche Baudrate), bricht die Abfrage nach drei erfolglosen Befehlen ab (etwa 9 s statt etwa 60 s).
 - Der Sensor „Fehlgeschlagene Abfragen“ wird auch während eines andauernden Ausfalls aktualisiert (vorher erst nach der Erholung).
 - Der Reparaturhinweis „Keine Daten“ erscheint auch, wenn der Ausfall schon beim Start oder bei einem Neuladen besteht, und wird beim Entfernen der Integration gelöscht.
+- Neukonfiguration: Ein selbst vergebener Name des Eintrags bleibt erhalten; nur ein automatisch erzeugter Titel folgt der neuen Verbindung (auch beim Wechsel von TCP zu USB).
+- Unerwartete Fehler beim Prüfen der Verbindung werden ins Log geschrieben.
+- README: Hinweis, dass die Entity-IDs bei Serial over TCP den Host enthalten.
 
 ## 1.4.1 – 2026-11-30
 

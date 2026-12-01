@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import voluptuous_serialize
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
@@ -129,6 +130,47 @@ async def test_reconfigure_switches_from_tcp_to_usb(
     assert result["reason"] == "reconfigure_successful"
     assert tcp_entry.data == {"serial_port": "/dev/ttyUSB0", "baudrate": 9600}
     assert tcp_entry.unique_id == "/dev/ttyUSB0"
+
+
+async def test_reconfigure_keeps_user_chosen_title(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    tcp_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(tcp_entry, title="Enthaerter Keller")
+    result = await tcp_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "tcp"}
+    )
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"host": "192.0.2.20", "tcp_port": 8899}
+    )
+    assert tcp_entry.title == "Enthaerter Keller"
+
+
+async def test_reconfigure_tcp_to_usb_resets_generated_title(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    tcp_entry.add_to_hass(hass)
+    result = await tcp_entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "usb"}
+    )
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"serial_port": "/dev/ttyUSB0", "baudrate": "9600"}
+    )
+    assert tcp_entry.title == "BWT AQA Perla"
+
+
+async def test_unexpected_validation_error_is_logged(
+    hass: HomeAssistant,
+    client: FakeClient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client.query_error = RuntimeError("boom")
+    result = await _start_tcp(hass)
+    assert result["errors"] == {"base": "unknown"}
+    assert "Unexpected exception while validating" in caplog.text
+    assert "boom" in caplog.text
 
 
 def _usb_entry(port: str = "/dev/ttyUSB0") -> MockConfigEntry:

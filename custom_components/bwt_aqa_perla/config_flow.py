@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 from urllib.parse import urlparse
 
@@ -52,6 +53,8 @@ from .const import (
 )
 from .protocol import QUERY_SPECS, BwtProtocolError
 
+_LOGGER = logging.getLogger(__name__)
+
 
 def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
     """Store whole-number selector values as integers instead of floats."""
@@ -60,6 +63,14 @@ def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
         key: int(value) if isinstance(value, float) and value.is_integer() else value
         for key, value in user_input.items()
     }
+
+
+def _is_auto_title(title: str) -> bool:
+    """Return whether a title is one this flow generated itself."""
+
+    return title == DEFAULT_TITLE or (
+        title.startswith(f"{DEFAULT_TITLE} (") and title.endswith(")")
+    )
 
 
 def _query_spec(key: str):
@@ -113,6 +124,10 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
                 for other in self._async_current_entries(include_ignore=True)
             ):
                 return self.async_abort(reason="already_configured")
+            # A title the user chose is kept; a generated one follows the
+            # new connection.
+            if not _is_auto_title(entry.title):
+                title = entry.title
             return self.async_update_reload_and_abort(
                 entry, unique_id=port, title=title, data=data
             )
@@ -131,12 +146,7 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_SERIAL_PORT: user_input[CONF_SERIAL_PORT],
                 CONF_BAUDRATE: int(user_input[CONF_BAUDRATE]),
             }
-            title = (
-                self._get_reconfigure_entry().title
-                if self.source == SOURCE_RECONFIGURE
-                else DEFAULT_TITLE
-            )
-            result = await self._async_finish(data, title)
+            result = await self._async_finish(data, DEFAULT_TITLE)
             if not isinstance(result, str):
                 return result
             errors["base"] = result
@@ -204,6 +214,7 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
         except BwtProtocolError:
             return "invalid_response"
         except Exception:  # noqa: BLE001 - serial backends may raise platform errors
+            _LOGGER.exception("Unexpected exception while validating the connection")
             return "unknown"
         finally:
             await client.async_close()

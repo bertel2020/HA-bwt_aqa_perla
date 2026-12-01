@@ -122,7 +122,7 @@ Changes reload the integration automatically.
 
 One device **“BWT AQA Perla”** is created (with the host in the title for serial over TCP). Optional values are only created when the appliance answers them; older firmware versions do not support every command.
 
-The entity ID is built from device name + entity name (Home Assistant's default scheme with `has_entity_name`). Home Assistant assigns it **once at first setup**, based on the **UI language active at that moment**; the table shows the English names. With another language or device name your actual IDs differ – what counts is what **Settings → Devices & services → BWT AQA Perla** shows.
+The entity ID is built from device name + entity name (Home Assistant's default scheme with `has_entity_name`). Home Assistant assigns it **once at first setup**, based on the **UI language active at that moment**; the table shows the English names. With another language or device name your actual IDs differ – with serial over TCP it also contains the host because of the device name (e.g. `sensor.bwt_aqa_perla_192_0_2_10_total_water_consumption`) – what counts is what **Settings → Devices & services → BWT AQA Perla** shows.
 
 | Friendly name | Entity ID | Command | Description |
 |---|---|---|---|

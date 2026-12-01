@@ -32,11 +32,14 @@ class FakeClient:
     def __init__(self) -> None:
         self.values = dict(VALUES)
         self.fail = False
+        self.query_error: Exception | None = None
         self.last_frames = {0x08: "0D 08 02 78 00 8F 0A"}
         self.closed = 0
         self.calls: list[list[str]] = []
 
     async def async_query(self, spec):
+        if self.query_error:
+            raise self.query_error
         if self.fail:
             raise BwtConnectionError("boom")
         return self.values[spec.key]

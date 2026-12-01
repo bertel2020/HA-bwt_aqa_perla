@@ -122,7 +122,7 @@ In der Integration **Netzwerk (ser2net / TCP)** wählen, den Host des Rechners u
 
 Es wird ein Gerät **„BWT AQA Perla“** angelegt (bei Serial over TCP mit dem Host im Titel). Optionale Werte werden nur angelegt, wenn die Anlage sie beantwortet; ältere Firmwarestände unterstützen nicht alle Befehle.
 
-Die Entity-ID entsteht aus Gerätename + Entity-Name (Home Assistants Standard-Schema bei `has_entity_name`). Home Assistant vergibt sie **einmalig bei der Ersteinrichtung** und richtet sie nach der **zu diesem Zeitpunkt aktiven Sprache der Oberfläche**; die Tabelle zeigt die deutschen Namen. Bei einer anderen Sprache oder einem anderen Gerätenamen weichen die tatsächlichen IDs ab – maßgeblich ist, was **Einstellungen → Geräte & Dienste → BWT AQA Perla** anzeigt.
+Die Entity-ID entsteht aus Gerätename + Entity-Name (Home Assistants Standard-Schema bei `has_entity_name`). Home Assistant vergibt sie **einmalig bei der Ersteinrichtung** und richtet sie nach der **zu diesem Zeitpunkt aktiven Sprache der Oberfläche**; die Tabelle zeigt die deutschen Namen. Bei einer anderen Sprache oder einem anderen Gerätenamen weichen die tatsächlichen IDs ab – bei Serial over TCP enthält sie wegen des Hosts im Gerätenamen auch diesen (z. B. `sensor.bwt_aqa_perla_192_0_2_10_wasserverbrauch_gesamt`) – maßgeblich ist, was **Einstellungen → Geräte & Dienste → BWT AQA Perla** anzeigt.
 
 | Friendly Name | Entity-ID | Befehl | Beschreibung |
 |---|---|---|---|

@@ -13,6 +13,9 @@ All notable changes to this project are documented here.
 - If the device does not answer at all (powered off, wrong baud rate), the poll now aborts after three unanswered commands (about 9 s instead of about 60 s).
 - The “Failed polls” sensor now updates during an ongoing outage (previously only after recovery).
 - The “no data” repair issue now also appears when the outage already exists at startup or reload, and is removed when the integration entry is deleted.
+- Reconfiguring: a name you gave the entry is kept; only an automatically generated title follows the new connection (also when switching from TCP to USB).
+- Unexpected errors while validating the connection are now logged.
+- README: note that entity IDs contain the host with serial over TCP.
 
 ## 1.4.1 – 2026-11-30
 
