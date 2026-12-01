@@ -24,6 +24,12 @@ class ValueTracker:
         self._misses: dict[str, int] = {}
         self.values: dict[str, Value] = {}
 
+    def clear(self) -> None:
+        """Forget every known value, e.g. after a long outage."""
+
+        self.values.clear()
+        self._misses.clear()
+
     def update(
         self, requested: Iterable[str], received: Mapping[str, Value]
     ) -> dict[str, Value]:

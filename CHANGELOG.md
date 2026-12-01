@@ -18,6 +18,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 - README: Hinweis, dass die Entity-IDs bei Serial over TCP den Host enthalten.
 - **Achtung:** Der Binärsensor „Regeneration aktiv“ ist nur noch während der Regenerationsschritte 1–10 an. Bisher war er bei jedem Schritt außer „Säulen in Betrieb“ an, also auch bei den T-Schritten (z. B. „T-Power On“), die etwa alle drei Stunden unabhängig von einer Regeneration laufen. Automationen auf „Regeneration läuft“ lösen dadurch nicht mehr mehrmals täglich aus.
 - **Achtung:** Der Sensor „Regenerationen seit Service“ hat jetzt die State-Class `total_increasing` (vorher `total`), damit der Service-Reset keine negative Differenz in der Langzeitstatistik erzeugt. Home Assistant kann dazu einen Hinweis in den Reparaturen anzeigen; die Statistik lässt sich dort korrigieren.
+- Nach einem längeren Ausfall (drei fehlgeschlagene Abfragen in Folge) werden die alten Werte verworfen. Antwortet das Gerät danach nur teilweise, zeigen die übrigen Sensoren nicht mehr stundenalte Werte als aktuell, sondern sind nicht verfügbar.
 
 ## 1.4.1 – 2026-11-30
 

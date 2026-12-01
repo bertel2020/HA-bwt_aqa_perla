@@ -219,6 +219,45 @@ async def test_value_that_stops_being_reported_expires_after_three_misses(
             assert hass.states.get(entity_id).state == expected
 
 
+async def test_old_values_are_dropped_after_a_long_outage(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, tcp_entry)
+    water = _entity_id(hass, tcp_entry, "sensor", "total_water_consumption")
+    assert hass.states.get(water).state == "5000"
+
+    client.fail = True
+    for poll in range(1, 4):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20 * poll))
+        await hass.async_block_till_done()
+
+    # The device returns, but no longer reports the total.
+    client.fail = False
+    del client.values["total_water_consumption"]
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=100))
+    await hass.async_block_till_done()
+
+    assert hass.states.get(water).state == "unavailable"
+    assert len(client.calls[-1]) > 1  # everything was read again
+
+
+async def test_old_values_survive_a_short_outage(
+    hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
+) -> None:
+    await _setup(hass, tcp_entry)
+    water = _entity_id(hass, tcp_entry, "sensor", "total_water_consumption")
+
+    client.fail = True
+    for poll in range(1, 3):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20 * poll))
+        await hass.async_block_till_done()
+    client.fail = False
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=100))
+    await hass.async_block_till_done()
+
+    assert hass.states.get(water).state == "5000"
+
+
 async def test_diagnostics_redacts_target(
     hass: HomeAssistant, client: FakeClient, tcp_entry: MockConfigEntry
 ) -> None:

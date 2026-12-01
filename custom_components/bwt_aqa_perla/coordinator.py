@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from .client import BwtAqaPerlaClient, BwtConnectionError
 from .const import CONF_SERIAL_PORT, DOMAIN, NO_DATA_ISSUE_AFTER, OUTAGE_STORE
 from .protocol import FAST_SPECS, SLOW_SPECS, BwtProtocolError
-from .tracker import ValueTracker
+from .tracker import MAX_MISSES, ValueTracker
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,6 +54,7 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
         self._last_success_times.setdefault(entry.entry_id, time.monotonic())
         self.last_success: datetime | None = None
         self.failed_polls = 0
+        self._consecutive_failures = 0
 
     async def _async_update_data(self) -> dict[str, int | float | str]:
         """Fetch all values from the appliance."""
@@ -75,6 +76,12 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
             succeeded = True
         except (BwtConnectionError, BwtProtocolError) as err:
             self.failed_polls += 1
+            self._consecutive_failures += 1
+            if self._consecutive_failures >= MAX_MISSES:
+                # Stale values must not look current after the device comes
+                # back with only some answers; the next poll reads everything.
+                self._tracker.clear()
+                self._last_slow_poll = None
             self._update_no_data_issue(failed=True)
             # Consecutive failures do not notify listeners by themselves.
             self.async_update_listeners()
@@ -86,6 +93,7 @@ class BwtAqaPerlaCoordinator(DataUpdateCoordinator[dict[str, int | float | str]]
             # client. The "keep connection open" option skips the close.
             if not self._keep_connection or not succeeded:
                 await self.client.async_close()
+        self._consecutive_failures = 0
         self.last_success = dt_util.utcnow()
         self._last_success_times[self.config_entry.entry_id] = time.monotonic()
         self._update_no_data_issue(failed=False)
