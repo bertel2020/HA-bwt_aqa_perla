@@ -24,6 +24,7 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 - Beim Schließen der Verbindung wartet die Integration nicht mehr unbegrenzt auf die Gegenstelle.
 - README: Hinweis, dass IPv6-Adressen nicht unterstützt werden; Übersetzungen und Dokumentation vereinheitlicht.
 - Neu konfigurieren: Bleibt das Ziel (Port bzw. Host) gleich, gibt die laufende Verbindung es für die Prüfung kurz frei. Bisher scheiterte die Prüfung mit „Verbindung fehlgeschlagen“, wenn eine Bridge nur eine Verbindung erlaubt oder der serielle Port bereits belegt war.
+- Der Hostname bei „Serial over TCP“ wird kleingeschrieben gespeichert; derselbe Host in anderer Schreibweise gilt nun als bereits konfiguriert (kein doppelter Eintrag mehr). Die Fehlermeldung bei ungültigem Host nennt die Einschränkungen (kein IPv6, kein Port, kein Pfad).
 
 ## 1.4.1 – 2026-11-30
 

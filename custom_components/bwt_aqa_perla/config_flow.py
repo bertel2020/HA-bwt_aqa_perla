@@ -67,6 +67,20 @@ def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _same_target(existing: str | None, new: str) -> bool:
+    """Return whether two connection paths address the same device.
+
+    Network targets compare case-insensitively (host names); device paths
+    are compared exactly because different paths cannot be resolved here.
+    """
+
+    if existing is None:
+        return False
+    if existing.startswith(SOCKET_PREFIX) and new.startswith(SOCKET_PREFIX):
+        return existing.lower() == new.lower()
+    return existing == new
+
+
 def _is_auto_title(title: str) -> bool:
     """Return whether a title is one this flow generated itself."""
 
@@ -122,7 +136,7 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
         if self.source == SOURCE_RECONFIGURE:
             entry = self._get_reconfigure_entry()
             if any(
-                other.entry_id != entry.entry_id and other.unique_id == port
+                other.entry_id != entry.entry_id and _same_target(other.unique_id, port)
                 for other in self._async_current_entries(include_ignore=True)
             ):
                 return self.async_abort(reason="already_configured")
@@ -133,7 +147,11 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_update_reload_and_abort(
                 entry, unique_id=port, title=title, data=data
             )
-        self._abort_if_unique_id_configured()
+        if any(
+            _same_target(other.unique_id, port)
+            for other in self._async_current_entries(include_ignore=True)
+        ):
+            return self.async_abort(reason="already_configured")
         return self.async_create_entry(title=title, data=data)
 
     async def async_step_usb(  # type: ignore[override]
@@ -169,7 +187,8 @@ class BwtAqaPerlaConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             user_input = _normalize(user_input)
-            host = user_input[CONF_HOST].strip()
+            # Host names are case-insensitive: one device, one unique ID.
+            host = user_input[CONF_HOST].strip().lower()
             port = int(user_input[CONF_TCP_PORT])
             if not host or "/" in host or ":" in host.strip("[]"):
                 errors["base"] = "invalid_host"

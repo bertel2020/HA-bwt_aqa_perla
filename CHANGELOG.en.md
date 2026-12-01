@@ -24,6 +24,7 @@ All notable changes to this project are documented here.
 - Closing the connection no longer waits indefinitely for the peer.
 - README: note that IPv6 addresses are not supported; translations and documentation harmonized.
 - Reconfigure: if the target (port or host) stays the same, the running connection briefly frees it for the check. Before, the check failed with “cannot connect” when a bridge allows only one connection or the serial port was already in use.
+- The host name for serial over TCP is stored in lower case; the same host in a different spelling now counts as already configured (no duplicate entry). The error for an invalid host now names the restrictions (no IPv6, no port, no path).
 
 ## 1.4.1 – 2026-11-30
 

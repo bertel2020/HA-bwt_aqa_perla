@@ -45,7 +45,7 @@
       "cannot_connect": "Failed to connect",
       "invalid_response": "The device responded with an invalid frame",
       "unknown": "Unexpected error",
-      "invalid_host": "Invalid host"
+      "invalid_host": "Invalid host (host names and IPv4 addresses only, no IPv6, no port or path)"
     },
     "abort": {
       "already_configured": "This connection is already configured",

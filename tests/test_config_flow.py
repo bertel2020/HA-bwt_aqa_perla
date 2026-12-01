@@ -38,6 +38,38 @@ async def test_tcp_flow_creates_entry(hass: HomeAssistant, client: FakeClient) -
     assert result["result"].unique_id == "socket://192.0.2.10:8899"
 
 
+async def test_tcp_host_is_normalized_to_lower_case(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    result = await _start_tcp(hass, host="Enthaerter.Local ")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {"serial_port": "socket://enthaerter.local:8899"}
+
+
+async def test_tcp_duplicate_with_different_case_aborts(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    existing = MockConfigEntry(
+        domain=DOMAIN,
+        title="BWT AQA Perla (Enthaerter.local)",
+        unique_id="socket://Enthaerter.local:8899",
+        version=1,
+        minor_version=3,
+        data={"serial_port": "socket://Enthaerter.local:8899"},
+    )
+    existing.add_to_hass(hass)
+    result = await _start_tcp(hass, host="enthaerter.local")
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_tcp_flow_rejects_ipv6_host(
+    hass: HomeAssistant, client: FakeClient
+) -> None:
+    result = await _start_tcp(hass, host="fe80::1")
+    assert result["errors"] == {"base": "invalid_host"}
+
+
 async def test_tcp_flow_rejects_invalid_host(
     hass: HomeAssistant, client: FakeClient
 ) -> None:

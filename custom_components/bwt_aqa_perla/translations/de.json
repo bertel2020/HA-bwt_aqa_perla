@@ -45,7 +45,7 @@
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_response": "Das Gerät antwortet, aber das Telegramm ist ungültig",
       "unknown": "Unerwarteter Fehler",
-      "invalid_host": "Ungültiger Host"
+      "invalid_host": "Ungültiger Host (nur Hostnamen und IPv4-Adressen, kein IPv6, kein Port oder Pfad)"
     },
     "abort": {
       "already_configured": "Diese Verbindung ist bereits konfiguriert",
