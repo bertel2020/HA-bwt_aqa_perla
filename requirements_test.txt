@@ -4,4 +4,7 @@ ruff==0.17.7
 voluptuous-serialize
 aiousbwatcher
 serialx
+# Home Assistant's own pin. Without it pip picks habluetooth 10, which breaks the
+# test plugin. Move it together with Home Assistant.
+habluetooth==7.1.2
 mypy==2.4.1
