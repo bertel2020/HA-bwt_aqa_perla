@@ -6,5 +6,5 @@ aiousbwatcher
 serialx
 # Home Assistant's own pin. Without it pip picks habluetooth 10, which breaks the
 # test plugin. Move it together with Home Assistant.
-habluetooth==7.1.2
+habluetooth==10.0.1
 mypy==2.4.1
