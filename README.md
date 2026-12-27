@@ -4,6 +4,8 @@
 
 <h1 align="center">BWT AQA Perla</h1>
 
+<p align="center"><a href="https://bertel2020.github.io/projects/bwt-aqa-perla.html">Projektseite</a> · <a href="https://bertel2020.github.io/">Alle Home-Assistant-Projekte</a></p>
+
 <p align="center">
   Home-Assistant-Integration für die BWT AQA Perla – lokal per USB/seriell oder Serial over TCP, komplett über die Oberfläche einrichtbar.
 </p>
