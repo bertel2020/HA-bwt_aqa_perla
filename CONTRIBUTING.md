@@ -49,5 +49,7 @@ added to all three files.
 - Hassfest validation against Home Assistant's integration requirements.
 - `ruff` (lint and format check), `mypy` and `pytest` with a coverage report.
 
+Before publishing a release manually, run **Check bilingual release notes** on the exact candidate commit. Use the corresponding version section from `CHANGELOG.md` as the GitHub release notes.
+
 `.github/workflows/release-asset.yml` refuses to attach the ZIP when the
 `manifest.json` version does not match the release tag.
