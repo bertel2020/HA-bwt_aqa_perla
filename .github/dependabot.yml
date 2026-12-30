@@ -8,3 +8,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Home Assistant's own pin: move it by hand, together with Home Assistant.
+      - dependency-name: habluetooth
